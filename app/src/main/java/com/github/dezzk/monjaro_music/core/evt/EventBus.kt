@@ -1,6 +1,7 @@
 package com.github.dezzk.monjaro_music.core.evt
 
 import java.lang.ref.WeakReference
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Created by muhammad.mohsen on 2/10/2019.
@@ -9,7 +10,8 @@ import java.lang.ref.WeakReference
  */
 object EventBus {
 
-	private val subscribers = ArrayList<WeakReference<Subscriber>>()
+	// Copy-on-write: the playback timer sends from its own thread while screens subscribe and leave.
+	private val subscribers = CopyOnWriteArrayList<WeakReference<Subscriber>>()
 
 	fun subscribe(subscriber: Subscriber) {
 		val ref = WeakReference(subscriber)

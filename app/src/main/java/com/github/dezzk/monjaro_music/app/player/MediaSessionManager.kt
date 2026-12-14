@@ -6,11 +6,11 @@ import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import com.github.dezzk.monjaro_music.core.Moirai
 import com.github.dezzk.monjaro_music.core.evt.EventBus
-import com.github.dezzk.monjaro_music.core.ext.putEncodedBitmap
 import com.github.dezzk.monjaro_music.data.EventSource
 import com.github.dezzk.monjaro_music.data.EventType
 import com.github.dezzk.monjaro_music.data.State
 import com.github.dezzk.monjaro_music.data.SystemEvent
+import com.github.dezzk.monjaro_music.data.files.CoverArt
 
 /**
  * Created by muhammad.mohsen on 5/11/2019.
@@ -98,6 +98,8 @@ class MediaSessionManager(context: Context): MediaSessionCompat.Callback(), Even
 				putString(MediaMetadataCompat.METADATA_KEY_ARTIST, State.Track.artist)
 				putString(MediaMetadataCompat.METADATA_KEY_ALBUM, State.Track.album)
 				putLong(MediaMetadataCompat.METADATA_KEY_DURATION, State.Track.duration)
+				// The launcher's music widget and the notification show this picture.
+				putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, CoverArt.load(State.Track.path, SESSION_COVER_PX).bitmap)
 			}
 
 			mediaSession.isActive = true
@@ -108,6 +110,9 @@ class MediaSessionManager(context: Context): MediaSessionCompat.Callback(), Even
 	companion object {
 		const val PLAYING = PlaybackStateCompat.STATE_PLAYING
 		const val PAUSED = PlaybackStateCompat.STATE_PAUSED
+
+		/** The cover size handed to the system: the launcher widget and the notification. */
+		const val SESSION_COVER_PX = 320
 
 		private const val SUPPORTED_ACTIONS = PlaybackStateCompat.ACTION_PLAY or
 				PlaybackStateCompat.ACTION_PLAY_PAUSE or

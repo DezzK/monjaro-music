@@ -1,15 +1,11 @@
 package com.github.dezzk.monjaro_music.data.files
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Environment
 import android.os.storage.StorageManager
-import android.util.Base64
 import android.util.Log
 import androidx.annotation.RequiresApi
-import com.github.dezzk.monjaro_music.data.Const
 import com.github.dezzk.monjaro_music.data.State
 import java.io.BufferedReader
 import java.io.File
@@ -33,7 +29,7 @@ class ExplorerFile(
 	// FileFilter implementation that accepts only visible directory/media files.
 	private class ExplorerFileFilter : FileFilter {
 		override fun accept(file: File): Boolean {
-			return !file.isHidden && (file.isDirectory || MEDIA_EXTENSIONS.contains(file.extension.lowercase()))
+			return !file.isHidden && (file.isDirectory || isTrackName(file.name))
 		}
 	}
 
@@ -55,8 +51,10 @@ class ExplorerFile(
 		}
 
 		fun isTrack(f: File): Boolean {
-			return f.exists() && MEDIA_EXTENSIONS.contains(f.extension.lowercase())
+			return f.exists() && isTrackName(f.name)
 		}
+
+		fun isTrackName(name: String): Boolean = MEDIA_EXTENSIONS.contains(name.substringAfterLast('.', "").lowercase())
 
 		fun listExplorerFiles(path: String): ArrayList<ExplorerFile> {
 			val fileModels = ArrayList<ExplorerFile>()
@@ -155,46 +153,4 @@ class ExplorerFile(
 			return result
 		}
 	}
-}
-
-/**
- * Holds a track's chapter info
- */
-class Chapter(val index: Int, val startTime: Long) {
-	companion object {
-		fun serialize(chapters: ArrayList<Chapter>): String {
-			return chapters.joinToString(separator = "&&", transform = {
-				it.index.toString() + "," + it.startTime.toString()
-			})
-		}
-
-		fun deserialize(s: String?): ArrayList<Chapter> {
-			if (s.isNullOrBlank()) return ArrayList()
-			val chapters = s.split("&&").map {
-				val props = it.split(",")
-				Chapter(props.first().toInt(), props.last().toLong())
-			}
-
-			return ArrayList(chapters)
-		}
-	}
-}
-// the ArrayList is guaranteed to be sorted
-fun ArrayList<Chapter>.getNextChapter(currentSeek: Long): Chapter? {
-	return this.firstOrNull {
-		it.startTime > currentSeek
-	}
-}
-fun ArrayList<Chapter>.getPrevChapter(currentSeek: Long): Chapter {
-	return this.last {
-		it.startTime < currentSeek - Const.PREV_THRESHOLD // less than 5 seconds since the chapter began
-	}
-}
-
-class SerializableBitmap(val data: ByteArray?) {
-	private val decoded = BitmapFactory.decodeByteArray(data, 0, data?.size ?: 0)
-	private val encoded = Base64.encodeToString(data, Base64.DEFAULT)
-
-	val bitmap: Bitmap? = decoded
-	val serialize: String = encoded
 }

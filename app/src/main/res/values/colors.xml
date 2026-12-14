@@ -1,38 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<!-- Day palette, shared with Climate+ and the head unit's system panel. -->
+	<color name="windowBackground">#585C5F</color>
+	<color name="card">#EBF2F8</color>
+	<color name="chip">#DCE6F2</color>
+	<color name="textPrimary">#202530</color>
+	<color name="textSecondary">#5C6178</color>
+	<color name="primary">#0070C0</color>
+	<color name="onPrimary">#FFFFFF</color>
+	<color name="iconInactive">#6E737E</color>
+	<color name="seekTrack">#CDD7E4</color>
+	<color name="divider">#D3DCE8</color>
+	<!-- primary at 12% and 10%: the active toggle and the highlighted list row -->
+	<color name="primarySoft">#1F0070C0</color>
+	<color name="rowHighlight">#1A0070C0</color>
+	<color name="danger">#C5221F</color>
+	<color name="onDanger">#FFFFFF</color>
+	<color name="dangerSoft">#1AC5221F</color>
+	<color name="dangerText">#B3261E</color>
+	<color name="ripple">#33202530</color>
+	<color name="scrim">#80000000</color>
 
-	<color name="alwaysBlack">#000</color>
-	<color name="alwaysOffBlack">#333</color>
-	<color name="alwaysWhite">#FFF</color>
-	<color name="alwaysOffWhite">#CCC</color>
+	<!-- The cover placeholder looks the same day and night. -->
+	<color name="coverPlaceholderBackground">#23314A</color>
+	<color name="coverPlaceholderDisc">#141A26</color>
+	<color name="coverPlaceholderGroove">#2A3447</color>
+	<color name="coverPlaceholderLabel">#4DA3FF</color>
 
-	<color name="mainBackground">#FFF0F0F0</color>
-	<color name="mainForeground">#333</color>
-
-	<color name="explorerForegroundLight">#666</color> <!-- used for explorer text -->
-	<color name="explorerSelection">#BBB</color>
-
-	<color name="breadcrumbBackground">#FFF</color>
-	<color name="breadcrumbForeground">#333</color>
-	<color name="breadcrumbForegroundDark">#111</color>
-	<color name="breadcrumbBorder">#FFF</color>
-	<color name="multiSelectBorder">#CCC</color> <!-- used for select bar, and settings sheet border -->
-
-	<color name="controlsChapters">#444</color>
-	<color name="seekBackground">#E0E0E0</color>
-	<color name="seekProgress">#B1B1B1</color>
-	<color name="seekProgressSettings">#2CCC</color>
-	<color name="seekPrimary">#000</color>
-	<color name="seekSecondary">#333</color>
-
-	<color name="mainSettingsBorder">#000</color> <!-- used for black buttons -->
-	<color name="subSettingsBorder">#FFF0F0F0</color> <!-- used for theme buttons -->
-
-	<color name="scrollBar">#333</color>
-	<color name="ripple">#666</color>
-	<color name="transparent">#0FFF</color>
-
-	<!-- OLD -->
-	<color name="oldSeekThumb">#FFF</color>
-
+	<color name="notificationAccent">#000000</color>
+	<!-- The tip QR code's field, white at night too so phone cameras read it. -->
+	<color name="qrBackground">#FFFFFF</color>
 </resources>

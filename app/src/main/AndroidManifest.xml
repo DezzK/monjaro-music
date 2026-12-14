@@ -2,15 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-feature android:name="android.hardware.screen.landscape" />
-
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
@@ -18,22 +15,37 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The About panel downloads the tip QR code from the project's page. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="false"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/appName"
         android:requestLegacyExternalStorage="true"
-        android:roundIcon="@drawable/ic_launcher_round"
+        android:resizeableActivity="true"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="false"
         android:theme="@style/SplashTheme">
+
+        <!-- The head unit's window manager: resizable, and allowed on the passenger screen (PSD),
+             which puts the icon in that screen's launcher. The same keys as in Climate+. -->
+        <meta-data
+            android:name="eos_resizeableActivity"
+            android:value="true" />
+        <meta-data
+            android:name="eos_supports_psd"
+            android:value="true" />
+        <meta-data
+            android:name="eos_supports_multipages"
+            android:value="true" />
 
         <activity
             android:name=".app.main.MainActivity"
             android:exported="true"
             android:launchMode="singleInstance"
-            android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity">
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustNothing">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

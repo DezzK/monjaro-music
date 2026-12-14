@@ -1,6 +1,5 @@
 package com.github.dezzk.monjaro_music.app.player
 
-import android.annotation.SuppressLint
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -15,9 +14,6 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
-import android.widget.Toast
-import androidx.core.app.ActivityCompat.startActivityForResult
-import com.github.dezzk.monjaro_music.R
 import com.github.dezzk.monjaro_music.core.evt.EventBus
 import com.github.dezzk.monjaro_music.core.ext.cancelSafe
 import com.github.dezzk.monjaro_music.core.ext.currentPositionSafe
@@ -29,8 +25,8 @@ import com.github.dezzk.monjaro_music.data.EventSource
 import com.github.dezzk.monjaro_music.data.EventType
 import com.github.dezzk.monjaro_music.data.State
 import com.github.dezzk.monjaro_music.data.SystemEvent
-import com.github.dezzk.monjaro_music.data.files.getNextChapter
-import com.github.dezzk.monjaro_music.data.files.getPrevChapter
+import com.github.dezzk.monjaro_music.data.files.nextAfter
+import com.github.dezzk.monjaro_music.data.files.previousFor
 import java.util.Timer
 import java.util.TimerTask
 
@@ -54,16 +50,19 @@ class PlaybackManager :
 	// headphone removal receiver
 	private val noisyReceiver = object : BroadcastReceiver() {
 		override fun onReceive(context: Context?, intent: Intent?) {
-			if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
-				player.pause()
-				EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
-			}
+			if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) pauseFromSystem()
 		}
 	}
 	private val noisyIntentFilter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
 
 	private var timer: Timer? = null // a timer to update the seek
 	private var foregrounded = false
+
+	// A player without a prepared file reports an arbitrary number as its position (the native
+	// getter fails and leaves the value unset), so positions are only read while a file is loaded.
+	@Volatile private var sourceLoaded = false
+	private val position: Int
+		get() = if (sourceLoaded) player.currentPositionSafe else State.Track.seek
 
 	override fun onCreate() {
 		super.onCreate()
@@ -82,6 +81,12 @@ class PlaybackManager :
 
 			setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK) // acquire a wake lock so that the system won't shut us down
 			setOnCompletionListener(this@PlaybackManager) // set up MediaPlayer event listeners
+			// Returning true keeps the player from also reporting a completion.
+			setOnErrorListener { _, _, _ ->
+				sourceLoaded = false
+				stopAfterError()
+				true
+			}
 		}
 
 		audioFocusHandler = AudioFocusHandler(this, this) // audio focus loss
@@ -129,8 +134,10 @@ class PlaybackManager :
 	private fun restoreState(isBootstrapping: Boolean = false) {
 		if (!State.Track.exists) return
 
-		setTrack(State.Track.path, false)
-		updateSeek(State.Track.seek)
+		// Read before preparing: a reset player reports position 0, and the seek timer may still save it.
+		val seek = State.Track.seek
+		if (!setTrack(State.Track.path, false)) return
+		updateSeek(seek)
 		if (isBootstrapping) {
 			EventBus.send(
 				SystemEvent(
@@ -148,32 +155,43 @@ class PlaybackManager :
 	}
 
 	// playback
-	private fun setTrack(path: String, updatePlaylist: Boolean = true) {
-		// update playlist
-		if (updatePlaylist || State.playlist.isEmpty()) State.playlist.updateItems(path)
-		State.playlist.setTrack(path)
+	/** False when the file can't be played. */
+	private fun setTrack(path: String, updatePlaylist: Boolean = true): Boolean {
+		if (updatePlaylist || State.queue.isEmpty()) {
+			State.queue.playFolderFrom(path)
+			EventBus.send(SystemEvent(EVENT_SOURCE, EventType.QUEUE_CHANGED))
+		}
+		State.queue.setTrack(path)
 
-		player.prepareSource(path)
+		sourceLoaded = player.prepareSource(path)
+		if (!sourceLoaded) return false
+		// A freshly prepared player runs at 1×; keep the speed chosen in the settings.
+		updatePlaybackSpeed(State.playbackSpeed)
+		return true
 	}
 	private fun playTrack(path: String?, updatePlaylist: Boolean = true) {
 		if (path == null) return
 
-		setTrack(path, updatePlaylist)
-
+		// Ask for focus before touching the player, so a refusal leaves the current track as it was.
 		val focusResult = audioFocusHandler.request()
 		if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+
+		val prepared = setTrack(path, updatePlaylist)
+		State.Track.seek = 0 // a new track starts from the top, even one that won't play
+		sendMetadataUpdate(path)
+		if (!prepared) {
+			stopAfterError()
+			return
+		}
 
 		registerReceiver(noisyReceiver, noisyIntentFilter) // headphone removal
 
 		State.isPlaying = true
 		player.playPause(true)
 		sendAudioEffectControl(true)
-		sendMetadataUpdate(path)
 		sendSeekUpdates()
 	}
 	private fun playPause(play: Boolean) {
-		State.isPlaying = play
-
 		if (play) {
 			val focusResult = audioFocusHandler.request()
 			if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
@@ -185,6 +203,7 @@ class PlaybackManager :
 			unregisterReceiverSafe(noisyReceiver)
 		}
 
+		State.isPlaying = play
 		player.playPause(play)
 		sendAudioEffectControl(play)
 		sendSeekUpdates(play)
@@ -205,33 +224,30 @@ class PlaybackManager :
 		}
 	}
 
+	// With chapters, "next" and "previous" move between chapters first and leave the track only at its ends.
 	private fun playNext() {
-		if (State.Track.hasChapters) {
-			val nextChapter = State.Track.chapters.getNextChapter(player.currentPositionSafe.toLong())
-			if (nextChapter == null) { // already past the last chapter
-				playTrack(State.playlist.getNextTrack(false), false) // so get the next track as normal
-				return
-			}
-			updateSeek(nextChapter.startTime.toInt())
-			if (!player.isPlaying) playPause(true)
-		} else {
-			playTrack(State.playlist.getNextTrack(false), false)
+		val nextChapter = if (State.Track.hasChapters) State.Track.chapters.nextAfter(position.toLong()) else null
+		if (nextChapter == null) {
+			playTrack(State.queue.getNextTrack(false), false)
+			return
 		}
+		updateSeek(nextChapter.startTime.toPlayerPosition())
+		if (!player.isPlayingSafe) playPause(true)
 	}
 	private fun playPrev() {
-		if (State.Track.hasChapters) {
-			val prevChapter = State.Track.chapters.getPrevChapter(player.currentPositionSafe.toLong())
-			updateSeek(prevChapter.startTime.toInt())
-			if (!player.isPlaying) playPause(true)
-
-		} else {
-			playTrack(State.playlist.getPreviousTrack(), false)
+		val prevChapter = if (State.Track.hasChapters) State.Track.chapters.previousFor(position.toLong()) else null
+		if (prevChapter == null) {
+			playTrack(State.queue.getPreviousTrack(), false)
+			return
 		}
+		updateSeek(prevChapter.startTime.toPlayerPosition())
+		if (!player.isPlayingSafe) playPause(true)
 	}
 
 	// seek
+	// Without a file there is nothing to move; the update puts the seek bar back where it was.
 	private fun updateSeek(mils: Int) {
-		player.seekTo(mils)
+		if (sourceLoaded) player.seekTo(mils)
 		sendSingleSeekUpdate()
 	}
 	private fun sendSeekUpdates(toggleDispatch: Boolean = true) {
@@ -249,17 +265,15 @@ class PlaybackManager :
 	}
 
 	private fun fastForward() {
-		player.seekTo(player.currentPositionSafe + State.seekJump * 1000)
-		sendSingleSeekUpdate()
+		updateSeek(position + State.seekJump * 1000)
 	}
 	private fun rewind() {
-		player.seekTo(player.currentPositionSafe - State.seekJump * 1000)
-		sendSingleSeekUpdate()
+		updateSeek(position - State.seekJump * 1000)
 	}
 
 	// used to update the seek (used for when the playback is stopped but the user changes seek)
 	private fun sendSingleSeekUpdate() {
-		State.Track.seek = player.currentPositionSafe
+		State.Track.seek = position
 		EventBus.send(SystemEvent(EVENT_SOURCE, EventType.SEEK_UPDATE))
 	}
 
@@ -267,17 +281,6 @@ class PlaybackManager :
 	private fun sendMetadataUpdate(path: String) {
 		State.Track.update(path)
 		EventBus.send(SystemEvent(EVENT_SOURCE, EventType.METADATA_UPDATE))
-	}
-
-	@SuppressLint("QueryPermissionsNeeded")
-	private fun eq() {
-		val activity = State.activity.get() ?: return
-		val intent = Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL)
-		intent.putExtra(AudioEffect.EXTRA_AUDIO_SESSION, player.audioSessionId)
-		intent.putExtra(AudioEffect.EXTRA_PACKAGE_NAME, packageName)
-
-		if (intent.resolveActivity(packageManager) != null) startActivityForResult(activity, intent, 0, null)
-		else Toast.makeText(this,resources.getString(R.string.noEqualizer),Toast.LENGTH_SHORT).show()
 	}
 
 	private fun sendAudioEffectControl(play: Boolean = false) {
@@ -291,28 +294,36 @@ class PlaybackManager :
 
 	// pause playback on audio focus loss
 	override fun onAudioFocusChange(focusChange: Int) {
-		if (focusChange != AudioManager.AUDIOFOCUS_GAIN) {
-			try {
-				player.pause() // throws if app is playing, gets killed, and another app acquires focus (however, shouldn't occur anymore since the focus listener is abandoned in onDestroy)
-				EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
+		if (focusChange != AudioManager.AUDIOFOCUS_GAIN) pauseFromSystem()
+	}
 
-			} catch (e: IllegalStateException) {
-				Log.d(PlaybackManager::class.simpleName, "onAudioFocusChange: ${e.message}")
-			}
-		}
+	// Another app took the audio, or the headphones were pulled. Pause the way the pause button
+	// does, so the saved state says "paused" and nothing resumes playback behind the user's back.
+	private fun pauseFromSystem() {
+		if (!player.isPlayingSafe) return
+		playPause(false)
+		EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
+	}
+
+	private fun stopAfterError() {
+		State.isPlaying = false
+		sendSeekUpdates(false)
+		audioFocusHandler.abandon()
+		unregisterReceiverSafe(noisyReceiver)
+		EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
 	}
 
 	// on playback completion
 	override fun onCompletion(mp: MediaPlayer) {
 		// sometimes onComplete is called when it's not actually on complete!!
 		// I imagine that this happens due to some race condition where the next track is already loaded, then this hits!!
-		if (mp.currentPositionSafe <= ON_COMPLETION_THRESHOLD) return
+		if (position <= ON_COMPLETION_THRESHOLD) return
 
-		var nextTrack = State.playlist.getNextTrack(true)
+		var nextTrack = State.queue.getNextTrack(true)
 
 		// at the end of the playlist, getNextTrack returns null if not on repeat, so the nextTrack is set manually to the starting track...
 		val playlistEnd = nextTrack == null
-		if (playlistEnd) nextTrack = State.playlist.getTrackByIndex(0)
+		if (playlistEnd) nextTrack = State.queue.getTrackByIndex(0)
 
 		if (nextTrack == null) return
 
@@ -333,22 +344,29 @@ class PlaybackManager :
 		when (data.type) {
 			EventType.APP_FOREGROUNDED -> startForegroundSafe()
 			EventType.PLAY_ITEM -> playTrack(data.extras)
+			EventType.PLAY_FROM_QUEUE -> playTrack(data.extras, false)
 			EventType.PLAY -> playPause(true)
 			EventType.PAUSE -> playPause(false)
-			EventType.SEEK_UPDATE -> updateSeek(data.extras.toInt())
+			EventType.SEEK_UPDATE -> data.extras.toLongOrNull()?.let { updateSeek(it.toPlayerPosition()) }
 			EventType.FF -> fastForward()
 			EventType.RW -> rewind()
 			EventType.PLAYBACK_SPEED -> updatePlaybackSpeed(State.playbackSpeed)
-			EventType.EQ -> eq()
 
-			// playlist stuff
-			EventType.CYCLE_REPEAT -> { State.playlist.cycleRepeatMode() }
-			EventType.CYCLE_SHUFFLE -> { State.playlist.toggleShuffle() }
+			// queue
+			EventType.CYCLE_REPEAT -> State.queue.cycleRepeatMode()
+			EventType.CYCLE_SHUFFLE -> State.queue.toggleShuffle()
 			EventType.PLAY_PREVIOUS -> playPrev()
 			EventType.PLAY_NEXT -> playNext()
-			EventType.PLAY_SELECTED -> playTrack(State.playlist.getTrackByIndex(0), false)
+			EventType.PLAY_SELECTED -> playTrack(State.queue.getTrackByIndex(0), false)
 
-			EventType.METADATA_UPDATE -> restoreState()
+			EventType.SLEEP_TIMER_FINISH -> if (player.isPlayingSafe) {
+				playPause(false)
+				EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
+			}
+
+			// The screen asks for the saved track when it opens. Restoring reloads the player, so
+			// leave it alone while it plays (the screen is recreated at every day/night switch).
+			EventType.METADATA_UPDATE -> if (!player.isPlayingSafe) restoreState()
 		}
 	}
 
@@ -359,10 +377,19 @@ class PlaybackManager :
 		private const val SEEK_UPDATE_PERIOD = 1000L
 		private const val ON_COMPLETION_THRESHOLD = 1000L
 
+		// MediaPlayer positions are Int milliseconds.
+		private fun Long.toPlayerPosition(): Int = coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+
 		private var instance: PlaybackManager? = null
 
 		val isPlaying: Boolean
 			get() = instance?.player.isPlayingSafe
+
+		/** Moves playback to [positionMillis]; the media session hears it too, for the notification's seek bar. */
+		fun requestSeek(source: Int, positionMillis: Long) {
+			EventBus.send(SystemEvent(source, EventType.SEEK_UPDATE, positionMillis.toString()))
+			EventBus.send(SystemEvent(source, EventType.SEEK_UPDATE_USER, positionMillis.toString()))
+		}
 
 		private fun registerSelf(i: PlaybackManager) {
 			instance = i

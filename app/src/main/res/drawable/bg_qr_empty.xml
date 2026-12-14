@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where the code goes while it loads or cannot be loaded: the card's own color, set into the tips card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+	<solid android:color="@color/card" />
+	<corners android:radius="@dimen/qrFrameRadius" />
+</shape>

@@ -21,6 +21,7 @@ import com.github.dezzk.monjaro_music.data.EventSource
 import com.github.dezzk.monjaro_music.data.EventType
 import com.github.dezzk.monjaro_music.data.State
 import com.github.dezzk.monjaro_music.data.SystemEvent
+import com.github.dezzk.monjaro_music.data.files.CoverArt
 
 /**
  * Created by muhammad.mohsen on 5/3/2019.
@@ -72,11 +73,13 @@ class MediaNotificationManager(
                 }
             )
             setSmallIcon(R.drawable.ic_notification)
+            // Only what is already decoded: this also runs on the main thread when the service starts.
+            setLargeIcon(CoverArt.cached(State.Track.path, MediaSessionManager.SESSION_COVER_PX)?.bitmap)
             setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             priority = NotificationCompat.PRIORITY_HIGH // for versions prior to Oreo
 
             setColorized(true)
-            color = ContextCompat.getColor(context, R.color.alwaysBlack)
+            color = ContextCompat.getColor(context, R.color.notificationAccent)
             setStyle(style)
 
             addAction(createAction(R.drawable.ic_notification_prev, Action.PREV))
@@ -131,6 +134,7 @@ class MediaNotificationManager(
                 EventType.PLAY_PREVIOUS,
                 EventType.METADATA_UPDATE -> {
                     Moirai.BG.post {
+                        CoverArt.load(State.Track.path, MediaSessionManager.SESSION_COVER_PX)
                         createNotification() // simply recreating the notification updates it
                     }
                 }

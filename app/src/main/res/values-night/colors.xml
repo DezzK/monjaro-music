@@ -1,26 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-	<color name="mainBackground">#000</color>
-	<color name="mainForeground">#EEE</color>
-
-	<color name="explorerForegroundLight">#AAA</color>
-	<color name="explorerSelection">#666</color>
-
-	<color name="breadcrumbBackground">#000</color>
-	<color name="breadcrumbForeground">#DDD</color>
-	<color name="breadcrumbForegroundDark">#888</color>
-	<color name="breadcrumbBorder">#333</color>
-	<color name="multiSelectBorder">#333</color> <!-- #101010 used for select bar, and settings sheet border -->
-
-	<color name="seekBackground">#161616</color>
-	<color name="seekProgress">#505050</color>
-	<color name="seekPrimary">#FFF</color>
-	<color name="seekSecondary">#EEE</color>
-
-	<color name="mainSettingsBorder">#333</color> <!-- used for black buttons -->
-	<color name="subSettingsBorder">#333</color> <!-- used for theme buttons -->
-
-	<color name="ripple">#555</color>
-
+	<!-- Night palette, shared with Climate+ and the head unit's system panel. -->
+	<color name="windowBackground">#000000</color>
+	<color name="card">#15181D</color>
+	<color name="chip">#232832</color>
+	<color name="textPrimary">#E0E0E0</color>
+	<color name="textSecondary">#8D929C</color>
+	<color name="primary">#4DA3FF</color>
+	<color name="onPrimary">#000000</color>
+	<color name="iconInactive">#7A808C</color>
+	<color name="seekTrack">#2A303B</color>
+	<color name="divider">#262B34</color>
+	<!-- primary at 14% and 12%: the active toggle and the highlighted list row -->
+	<color name="primarySoft">#244DA3FF</color>
+	<color name="rowHighlight">#1F4DA3FF</color>
+	<color name="danger">#FF7A6E</color>
+	<color name="onDanger">#1A0505</color>
+	<color name="dangerSoft">#24FF7A6E</color>
+	<color name="dangerText">#FF8A80</color>
+	<color name="ripple">#33E0E0E0</color>
 </resources>

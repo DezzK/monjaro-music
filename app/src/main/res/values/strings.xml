@@ -1,52 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<string name="appName">Monjaro Music</string>
-	<string name="minimalistMusicPlayer">Monjaro Music Player</string>
-	<string name="welcomeMessage">Welcome!</string>
+	<string name="appName" translatable="false">Monjaro Music</string>
 
-	<string name="descriptionRecyclerItemTypeTrack">track</string>
+	<!-- Now playing -->
+	<string name="nothingPlaying">Nothing is playing</string>
+	<string name="nothingPlayingHint">Pick a track in the list</string>
+	<string name="trackOf">track %1$d of %2$d</string>
+	<string name="chapterNumbered">Chapter %1$d</string>
+	<string name="chapterOf">Chapter %1$d of %2$d</string>
+	<string name="chapterOfTitled">Chapter %1$d of %2$d · %3$s</string>
+	<string name="chapterNext">Chapter %1$d · %2$s</string>
+	<string name="bookProgress">book %1$s / %2$s</string>
+	<string name="trackProgress" translatable="false">%1$s / %2$s</string>
+	<string name="upNext">Up next</string>
+	<string name="upNextShuffle">random order</string>
+	<string name="upNextEnd">end of queue</string>
+	<string name="queuePill">Queue · %1$d</string>
+	<string name="blankTime" translatable="false">--:--</string>
 
-	<string name="blankTimestamp" translatable="false">--:--</string>
+	<!-- Library -->
+	<string name="storages">Storage</string>
+	<string name="internalStorage">Internal storage</string>
+	<string name="usbStorage">USB drive</string>
+	<string name="usbStorageNumbered">USB drive %1$d</string>
+	<string name="emptyFolder">No music in this folder</string>
+	<string name="nothingFound">Nothing found</string>
+	<string name="playingHere">playing here</string>
+	<string name="queueTitle">Queue</string>
+	<string name="chapterStart">from %1$s</string>
+	<string name="chapterStartRemaining">from %1$s · %2$s left</string>
+	<string name="searchHint">Search this folder</string>
+	<string name="selected">Selected: %1$d</string>
+	<string name="selectAll">All</string>
+	<string name="actionPlay">Play</string>
+	<string name="actionAddToQueue">Add to queue</string>
+	<string name="actionDelete">Delete</string>
+	<string name="actionClearQueue">Clear queue</string>
+	<string name="backToList">Back to list</string>
+	<string name="backToChapters">Back to chapters</string>
+	<string name="backToPlayer">Back to the player</string>
 
-	<string name="breadcrumbSeparator" translatable="false">/</string> <!-- other symbols to try out: ›> | -->
-
-	<string name="permissionMessage">Storage Permission is required</string>
-	<string name="permissionMessageSubtitle">Tap anywhere to grant the permission</string>
-
-	<string name="notificationChannelName">Playback Notification</string>
-	<string name="notificationChannelDescription">Displays the app\'s playback notification</string>
-	<string name="album_art">Album Art</string>
-	<string name="system">System</string>
-	<string name="dark">Dark</string>
-	<string name="light">Light</string>
-	<string name="seekJump">Seek Jump</string>
-	<string name="shuffle">Shuffle</string>
-	<string name="repeat">Repeat</string>
-	<string name="privacyPolicy">Privacy Policy</string>
-	<string name="settingsButtonContentDescription">Settings</string>
-	<string name="previousButtonContentDescription">Previous</string>
-	<string name="playPauseButtonContentDescription">Play/Pause</string>
-	<string name="nextButtonContentDescription">Next</string>
-	<string name="selectedTracks">Play Selected Tracks</string>
-	<string name="backButton">Back</string>
-	<string name="addToSelected">Add To Selected</string>
-	<string name="cancelButton">Cancel</string>
-	<string name="search">Search</string>
-
-	<plurals name="selectedCount">
-		<item quantity="one">%1$d Track Selected</item>
-		<item quantity="other">%1$d Tracks Selected</item>
+	<plurals name="trackCount">
+		<item quantity="one">%d track</item>
+		<item quantity="other">%d tracks</item>
 	</plurals>
-	<string name="selectedCount" translatable="false">(%1$d)</string>
+	<plurals name="folderCount">
+		<item quantity="one">%d folder</item>
+		<item quantity="other">%d folders</item>
+	</plurals>
+	<plurals name="chapterCount">
+		<item quantity="one">%d chapter</item>
+		<item quantity="other">%d chapters</item>
+	</plurals>
 
-	<string name="sleepTimer">Sleep Timer</string>
-	<string name="sleepTimerToggle">Toggle Sleep Timer</string>
+	<!-- Delete dialog -->
+	<string name="deleteTitleOne">Delete track?</string>
+	<plurals name="deleteTitleMany">
+		<item quantity="one">Delete %d track?</item>
+		<item quantity="other">Delete %d tracks?</item>
+	</plurals>
+	<string name="deleteButtonMany">Delete %1$d</string>
+	<plurals name="deleteMore">
+		<item quantity="one">and %d more track</item>
+		<item quantity="other">and %d more tracks</item>
+	</plurals>
+	<string name="deleteNote">The files will be removed from the drive for good and dropped from the queue.</string>
+	<string name="cancel">Cancel</string>
+	<plurals name="deleteFailed">
+		<item quantity="one">Could not delete %d file</item>
+		<item quantity="other">Could not delete %d files</item>
+	</plurals>
 
-	<string name="seekJumpValue">%1$d Seconds</string>
-	<string name="equalizer">Equalizer</string>
-	<string name="noEqualizer">No equalizer found</string>
-	<string name="playbackSpeed">Playback Speed</string>
-	<string name="playbackSpeedValue" translatable="false">%1$.2fx</string>
+	<!-- Settings -->
+	<string name="settingsTitle">Settings</string>
+	<string name="settingsPlayback">Playback</string>
+	<string name="settingsSpeed">Speed</string>
+	<string name="speedValue">%1$.2f×</string>
+	<string name="settingsSeekJump">Skip on long press</string>
+	<string name="settingsSeekJumpHint">Hold "previous" or "next"</string>
+	<string name="secondsValue">%1$d s</string>
+	<string name="settingsSleepTimer">Sleep timer</string>
+	<string name="sleepOff">Off</string>
+	<string name="minutesValue">%1$d min</string>
+	<string name="sleepRemaining">%1$s left</string>
+	<string name="settingsScreen">Screen</string>
+	<string name="settingsTheme">Theme</string>
+	<string name="settingsThemeHint">Day and night switch together with the car</string>
+	<string name="settingsThemeValue">As in the system</string>
 
-	<string name="deleteFilesCaption">Delete</string>
-	<string name="deleteFilesText">Delete selected files?</string>
+	<!-- About -->
+	<string name="aboutTitle">About</string>
+	<string name="aboutVersion">Version %1$s</string>
+	<string name="aboutDescription">A folder-based player for music and audiobooks on the Geely Monjaro head unit.</string>
+	<string name="aboutAuthorLabel">Author</string>
+	<string name="aboutAuthor" translatable="false">Dezz, Telegram @DezzK</string>
+	<string name="aboutOriginLabel">Based on</string>
+	<string name="aboutOrigin">Minimalist Music Player by Muhammad Mohsen</string>
+	<string name="aboutSourceLabel">Source code</string>
+	<string name="aboutSource">github.com/DezzK/monjaro-music, GPL-3.0 license</string>
+	<string name="aboutPageLabel">Web page</string>
+	<string name="tipsTitle">Tip the author</string>
+	<string name="tipsText">If the app has been useful, you can thank the author with a cup of coffee.</string>
+	<string name="tipsHint">Point your phone\'s camera at the code</string>
+	<string name="tipsLoading">Loading the code…</string>
+	<string name="tipsOffline">The code loads once the internet is available. The web page has it too.</string>
+
+	<!-- Cover -->
+	<string name="coverFormat">Format</string>
+	<string name="coverFile">File</string>
+	<string name="coverSource">Cover</string>
+	<string name="coverSourceEmbedded">from the file\'s tags</string>
+	<string name="coverSourceFolder">%1$s in the folder</string>
+	<string name="coverSourceNone">none</string>
+	<string name="bitrateValue">%1$d kbps</string>
+	<string name="sampleRateValue">%1$s kHz</string>
+
+	<!-- Permission -->
+	<string name="permissionTitle">Access to files is needed</string>
+	<string name="permissionText">Allow access to files so the player can show music from your drives.</string>
+	<string name="permissionButton">Allow</string>
+
+	<!-- Notification -->
+	<string name="notificationChannelName">Playback</string>
+	<string name="notificationChannelDescription">Shows what is playing</string>
+
+	<!-- Content descriptions -->
+	<string name="cdOpenCover">Open cover</string>
+	<string name="cdOpenChapters">Open chapters</string>
+	<string name="cdOpenQueue">Open queue</string>
+	<string name="cdOpenLibrary">Library</string>
+	<string name="cdOpenPlayer">Open the player</string>
+	<string name="cdTipsQr">QR code for a tip</string>
+	<string name="cdShuffle">Shuffle</string>
+	<string name="cdPrevious">Previous</string>
+	<string name="cdPlay">Play</string>
+	<string name="cdPause">Pause</string>
+	<string name="cdNext">Next</string>
+	<string name="cdRepeat">Repeat</string>
+	<string name="cdVolume">Volume</string>
+	<string name="cdBack">Back</string>
+	<string name="cdSearch">Search</string>
+	<string name="cdSettings">Settings</string>
+	<string name="cdCancelSelection">Cancel selection</string>
+	<string name="cdCloseSearch">Close search</string>
+	<string name="cdRemoveFromQueue">Remove from queue</string>
+	<string name="cdSlower">Slower</string>
+	<string name="cdFaster">Faster</string>
+	<string name="cdLess">Less</string>
+	<string name="cdMore">More</string>
 </resources>

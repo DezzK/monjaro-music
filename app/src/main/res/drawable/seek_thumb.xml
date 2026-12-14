@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+	<solid android:color="@color/primary" />
+	<stroke android:width="@dimen/thumbRing" android:color="@color/card" />
+	<size android:width="@dimen/seekThumbSize" android:height="@dimen/seekThumbSize" />
+</shape>

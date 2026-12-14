@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when a track has no cover: a record on dark blue. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="200dp"
+	android:height="200dp"
+	android:viewportWidth="200"
+	android:viewportHeight="200">
+	<path
+		android:fillColor="@color/coverPlaceholderBackground"
+		android:pathData="M0,0h200v200h-200z" />
+	<path
+		android:fillColor="@color/coverPlaceholderDisc"
+		android:pathData="M21,100a79,79 0,1 0,158,0a79,79 0,1 0,-158,0" />
+	<path
+		android:pathData="M33,100a67,67 0,1 0,134,0a67,67 0,1 0,-134,0M45,100a55,55 0,1 0,110,0a55,55 0,1 0,-110,0M57,100a43,43 0,1 0,86,0a43,43 0,1 0,-86,0"
+		android:strokeColor="@color/coverPlaceholderGroove"
+		android:strokeWidth="2" />
+	<path
+		android:fillColor="@color/coverPlaceholderLabel"
+		android:pathData="M74,100a26,26 0,1 0,52,0a26,26 0,1 0,-52,0" />
+	<path
+		android:fillColor="@color/coverPlaceholderDisc"
+		android:pathData="M96,100a4,4 0,1 0,8,0a4,4 0,1 0,-8,0" />
+</vector>

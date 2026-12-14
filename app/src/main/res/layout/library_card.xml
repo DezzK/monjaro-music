@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_card"
+	android:orientation="vertical"
+	android:paddingStart="@dimen/libraryPaddingHorizontal"
+	android:paddingTop="@dimen/libraryPaddingVertical"
+	android:paddingEnd="@dimen/libraryPaddingHorizontal"
+	android:paddingBottom="@dimen/libraryPaddingVertical">
+
+	<!-- The title row sits in the shade's swipe zone, so it only shows text. -->
+	<LinearLayout
+		android:id="@+id/header"
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/headerHeight"
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
+
+		<TextView
+			android:id="@+id/headerTitle"
+			style="@style/Text.Title"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:ellipsize="end"
+			android:maxLines="1"
+			tools:text="Classics" />
+
+		<TextView
+			android:id="@+id/headerCount"
+			style="@style/Text.Body.Secondary"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="@dimen/spaceLarge"
+			android:maxLines="1"
+			tools:text="6 треков · 22:16" />
+	</LinearLayout>
+
+	<FrameLayout
+		android:id="@+id/navArea"
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/navRowHeight"
+		android:layout_marginTop="@dimen/navRowMarginTop">
+
+		<LinearLayout
+			android:id="@+id/navBar"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:gravity="center_vertical"
+			android:orientation="horizontal">
+
+			<ImageButton
+				android:id="@+id/back"
+				style="@style/RoundButton"
+				android:layout_marginEnd="@dimen/spaceMedium"
+				android:contentDescription="@string/cdBack"
+				android:src="@drawable/ic_back" />
+
+			<HorizontalScrollView
+				android:id="@+id/crumbsScroll"
+				android:layout_width="0dp"
+				android:layout_height="match_parent"
+				android:layout_weight="1"
+				android:fillViewport="false"
+				android:scrollbars="none">
+
+				<LinearLayout
+					android:id="@+id/crumbs"
+					android:layout_width="wrap_content"
+					android:layout_height="match_parent"
+					android:gravity="center_vertical"
+					android:orientation="horizontal" />
+			</HorizontalScrollView>
+
+			<TextView
+				android:id="@+id/clearQueue"
+				style="@style/Pill"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:drawableStart="@drawable/ic_queue_clear"
+				android:fontFamily="sans-serif"
+				android:text="@string/actionClearQueue"
+				android:visibility="gone" />
+
+			<TextView
+				android:id="@+id/openAbout"
+				style="@style/Pill"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:drawableStart="@drawable/ic_info"
+				android:fontFamily="sans-serif"
+				android:text="@string/aboutTitle"
+				android:visibility="gone" />
+
+			<ImageButton
+				android:id="@+id/search"
+				style="@style/RoundButton"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:contentDescription="@string/cdSearch"
+				android:src="@drawable/ic_search" />
+
+			<ImageButton
+				android:id="@+id/settings"
+				style="@style/RoundButton"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:contentDescription="@string/cdSettings"
+				android:src="@drawable/ic_settings" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/selectionBar"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:visibility="gone">
+
+			<ImageButton
+				android:id="@+id/cancelSelection"
+				style="@style/RoundButton"
+				android:contentDescription="@string/cdCancelSelection"
+				android:padding="@dimen/roundButtonClosePadding"
+				android:src="@drawable/ic_close" />
+
+			<TextView
+				android:id="@+id/selectedCount"
+				style="@style/Text.Medium"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:maxLines="1"
+				android:textSize="@dimen/textArtist"
+				tools:text="Выбрано: 3" />
+
+			<TextView
+				android:id="@+id/selectAll"
+				style="@style/Chip"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:background="@drawable/bg_pill_chip"
+				android:text="@string/selectAll" />
+
+			<Space
+				android:layout_width="0dp"
+				android:layout_height="0dp"
+				android:layout_weight="1" />
+
+			<TextView
+				android:id="@+id/playSelected"
+				style="@style/Pill"
+				android:background="@drawable/bg_pill_primary"
+				android:drawableStart="@drawable/ic_play"
+				android:drawableTint="@color/onPrimary"
+				android:text="@string/actionPlay"
+				android:textColor="@color/onPrimary" />
+
+			<TextView
+				android:id="@+id/queueSelected"
+				style="@style/Pill"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:drawableStart="@drawable/ic_queue_add"
+				android:text="@string/actionAddToQueue" />
+
+			<TextView
+				android:id="@+id/deleteSelected"
+				style="@style/Pill"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:background="@drawable/bg_pill_danger_soft"
+				android:drawableStart="@drawable/ic_delete"
+				android:drawableTint="@color/dangerText"
+				android:text="@string/actionDelete"
+				android:textColor="@color/dangerText" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/searchBar"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:visibility="gone">
+
+			<ImageButton
+				android:id="@+id/closeSearch"
+				style="@style/RoundButton"
+				android:contentDescription="@string/cdCloseSearch"
+				android:padding="@dimen/roundButtonClosePadding"
+				android:src="@drawable/ic_close" />
+
+			<EditText
+				android:id="@+id/searchField"
+				android:layout_width="0dp"
+				android:layout_height="match_parent"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:layout_weight="1"
+				android:background="@drawable/bg_pill_chip"
+				android:drawableStart="@drawable/ic_search"
+				android:drawablePadding="14dp"
+				android:drawableTint="@color/textSecondary"
+				android:hint="@string/searchHint"
+				android:imeOptions="actionSearch|flagNoExtractUi"
+				android:importantForAutofill="no"
+				android:inputType="text"
+				android:maxLines="1"
+				android:paddingStart="22dp"
+				android:paddingEnd="22dp"
+				android:textColor="@color/textPrimary"
+				android:textColorHint="@color/textSecondary"
+				android:textSize="@dimen/textTime" />
+		</LinearLayout>
+	</FrameLayout>
+
+	<FrameLayout
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_marginTop="@dimen/listMarginTop"
+		android:layout_weight="1">
+
+		<androidx.recyclerview.widget.RecyclerView
+			android:id="@+id/list"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:scrollbarSize="4dp"
+			android:scrollbarStyle="outsideOverlay"
+			android:scrollbars="vertical"
+			app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+			tools:listitem="@layout/list_row" />
+
+		<!-- Near the top: the keyboard covers the lower half while searching. -->
+		<TextView
+			android:id="@+id/emptyText"
+			style="@style/Text.Body.Secondary"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_horizontal"
+			android:layout_marginTop="48dp"
+			android:text="@string/emptyFolder"
+			android:visibility="gone" />
+
+		<include
+			android:id="@+id/settingsPanel"
+			layout="@layout/settings_panel"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:visibility="gone" />
+
+		<include
+			android:id="@+id/aboutPanel"
+			layout="@layout/about_panel"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:visibility="gone" />
+
+		<include
+			android:id="@+id/coverPanel"
+			layout="@layout/cover_panel"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:visibility="gone" />
+	</FrameLayout>
+
+	<!-- Only in the narrow part of a split, where the player card is not beside the library. -->
+	<include
+		android:id="@+id/miniPlayer"
+		layout="@layout/mini_player"
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/miniPlayerHeight"
+		android:layout_marginTop="@dimen/listMarginTop"
+		android:visibility="gone" />
+</LinearLayout>

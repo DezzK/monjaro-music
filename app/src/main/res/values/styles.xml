@@ -1,84 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<!-- Base application theme. -->
-	<style name="AppTheme" parent="Theme.AppCompat.DayNight">
-		<item name="colorPrimary">@color/mainBackground</item>
-		<item name="colorPrimaryDark">@color/mainBackground</item>
-		<item name="colorAccent">@color/mainForeground</item>
-		<item name="android:textColorPrimary">@color/mainForeground</item>
+	<!-- Day and night follow the system, which the head unit switches with its lights; the colors
+	     come from values/ and values-night/. -->
+	<style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+		<item name="colorPrimary">@color/primary</item>
+		<item name="colorPrimaryDark">@color/windowBackground</item>
+		<item name="colorAccent">@color/primary</item>
+		<item name="android:textColorPrimary">@color/textPrimary</item>
+		<item name="android:textColorSecondary">@color/textSecondary</item>
+		<item name="android:windowBackground">@color/windowBackground</item>
+		<item name="android:statusBarColor">@color/windowBackground</item>
+		<item name="android:navigationBarColor">@color/windowBackground</item>
+		<item name="android:windowLightStatusBar">false</item>
+		<item name="android:textCursorDrawable">@null</item>
 
-		<item name="android:background">@color/transparent</item>
-
-		<item name="android:windowLightStatusBar">true</item>
-		<item name="android:statusBarColor">@color/mainBackground</item>
-
-		<item name="android:navigationBarColor">@color/mainBackground</item>
-		<item name="android:windowLightNavigationBar">true</item>
-		<item name="windowActionBar">false</item>
-		<item name="windowNoTitle">true</item>
+		<item name="playerCardWidth">@dimen/nowPlayingWidth</item>
+		<item name="playerPadding">@dimen/nowPlayingPadding</item>
+		<item name="playerCoverSize">@dimen/coverThumbSize</item>
+		<item name="playerCoverGap">@dimen/coverTextGap</item>
+		<item name="playerTitleSize">@dimen/textTitle</item>
+		<item name="playerArtistSize">@dimen/textArtist</item>
+		<item name="playerSubtitleSize">@dimen/textBody</item>
+		<item name="playerTimeSize">@dimen/textTime</item>
+		<item name="playerTransportSmall">@dimen/transportSmall</item>
+		<item name="playerTransportSmallPadding">@dimen/transportSmallPadding</item>
+		<item name="playerTransportMedium">@dimen/transportMedium</item>
+		<item name="playerTransportMediumPadding">@dimen/transportMediumPadding</item>
+		<item name="playerTransportPlay">@dimen/transportPlay</item>
+		<item name="playerTransportPlayPadding">@dimen/transportPlayPadding</item>
+		<item name="playerVolumeIcon">@dimen/volumeIcon</item>
+		<item name="playerVolumeValueWidth">@dimen/volumeValueWidth</item>
 	</style>
 
-	<!-- Splash screen theme -->
-	<style name="SplashTheme" parent="Theme.AppCompat.NoActionBar">
+	<!-- The now playing card in the wide part of a split. Its text goes one step down the type scale. -->
+	<style name="ThemeOverlay.Player.Compact" parent="">
+		<item name="playerCardWidth">@dimen/nowPlayingWidthCompact</item>
+		<item name="playerPadding">@dimen/nowPlayingPaddingCompact</item>
+		<item name="playerCoverSize">@dimen/coverThumbSizeCompact</item>
+		<item name="playerCoverGap">@dimen/coverTextGapCompact</item>
+		<item name="playerTitleSize">@dimen/textTitleCompact</item>
+		<item name="playerArtistSize">@dimen/textTime</item>
+		<item name="playerSubtitleSize">@dimen/textCaption</item>
+		<item name="playerTimeSize">@dimen/textBody</item>
+		<item name="playerTransportSmall">@dimen/transportSmallCompact</item>
+		<item name="playerTransportSmallPadding">@dimen/transportSmallPaddingCompact</item>
+		<item name="playerTransportMedium">@dimen/transportMediumCompact</item>
+		<item name="playerTransportMediumPadding">@dimen/transportMediumPaddingCompact</item>
+		<item name="playerTransportPlay">@dimen/transportPlayCompact</item>
+		<item name="playerTransportPlayPadding">@dimen/transportPlayPaddingCompact</item>
+		<item name="playerVolumeIcon">@dimen/volumeIconCompact</item>
+		<item name="playerVolumeValueWidth">@dimen/volumeValueWidthCompact</item>
+	</style>
+
+	<style name="SplashTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
 		<item name="android:windowBackground">@drawable/splash</item>
-		<item name="android:statusBarColor">@color/alwaysBlack</item>
-		<item name="android:navigationBarColor">@color/alwaysBlack</item>
+		<item name="android:statusBarColor">@color/windowBackground</item>
+		<item name="android:navigationBarColor">@color/windowBackground</item>
 	</style>
 
-	<!-- Scrollbar style for the explorer recycler view -->
-	<style name="scrollbarStyle">
-		<item name="android:scrollbarAlwaysDrawVerticalTrack">true</item>
-		<item name="android:scrollbarStyle">outsideOverlay</item>
-		<item name="android:scrollbars">vertical</item>
-		<item name="android:fadeScrollbars">true</item>
-		<item name="android:scrollbarThumbVertical">@drawable/style_scrollbar_thumb</item>
-		<item name="android:scrollbarSize">4dp</item>
-		<item name="android:scrollbarFadeDuration">800</item>
-		<item name="android:scrollbarDefaultDelayBeforeFade">500</item>
+	<!-- Text -->
+	<style name="Text">
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:fontFamily">sans-serif</item>
+		<item name="android:includeFontPadding">false</item>
+	</style>
+	<style name="Text.Medium">
+		<item name="android:fontFamily">sans-serif-medium</item>
+	</style>
+	<style name="Text.Title" parent="Text.Medium">
+		<item name="android:textSize">@dimen/textTitle</item>
+	</style>
+	<style name="Text.Artist">
+		<item name="android:textSize">@dimen/textArtist</item>
+		<item name="android:textColor">@color/textSecondary</item>
+	</style>
+	<style name="Text.Body">
+		<item name="android:textSize">@dimen/textBody</item>
+	</style>
+	<style name="Text.Body.Secondary">
+		<item name="android:textColor">@color/textSecondary</item>
+	</style>
+	<style name="Text.Time">
+		<item name="android:textSize">@dimen/textTime</item>
+		<item name="android:fontFeatureSettings">tnum</item>
+	</style>
+	<style name="Text.Caption">
+		<item name="android:textSize">@dimen/textCaption</item>
+		<item name="android:textColor">@color/textSecondary</item>
+	</style>
+	<style name="Text.RowTitle">
+		<item name="android:textSize">@dimen/textRowTitle</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">end</item>
+	</style>
+	<style name="Text.Section" parent="Text.Medium">
+		<item name="android:textSize">@dimen/textBody</item>
+		<item name="android:textColor">@color/primary</item>
 	</style>
 
-	<!--FAB (Omni-Play/Pause) style-->
-	<style name="floatingButtonOmniStyle">
-		<item name="android:layout_width">@dimen/imageButtonContainerSize</item>
-		<item name="android:layout_height">@dimen/imageButtonContainerSize</item>
-		<item name="android:padding">@dimen/spacingMediumLarge</item>
-		<item name="android:tint">@color/alwaysBlack</item>
-		<item name="android:scaleType">fitCenter</item>
-		<item name="android:elevation">@dimen/elevationLarge</item>
-		<item name="fillColor">@color/alwaysWhite</item>
-		<item name="cornerRadius">40dp</item>
+	<!-- Buttons -->
+	<style name="RoundButton">
+		<item name="android:layout_width">@dimen/roundButton</item>
+		<item name="android:layout_height">@dimen/roundButton</item>
+		<item name="android:background">@drawable/bg_round_chip</item>
+		<item name="android:scaleType">center</item>
+		<item name="android:padding">@dimen/roundButtonPadding</item>
+		<item name="tint">@color/textPrimary</item>
 	</style>
-
-	<!--Secondary FABs (repeat, shuffle, etc.) style-->
-	<style name="floatingButtonSecondaryStyle" parent="floatingButtonOmniStyle">
-		<item name="layout_constraintEnd_toEndOf">parent</item>
-		<item name="layout_constraintTop_toTopOf">parent</item>
-		<item name="layout_constraintCircle">@+id/buttonOmni</item>
-		<item name="layout_constraintCircleRadius">0dp</item>
-		<item name="android:outlineProvider">none</item>
-	</style>
-
-	<!--FAB (Omni-Play/Pause) style-->
-	<style name="floatingButtonOmniStyle2">
-		<item name="android:layout_width">@dimen/imageButtonContainerSize2</item>
-		<item name="android:layout_height">@dimen/imageButtonContainerSize2</item>
-		<item name="android:padding">@dimen/spacingMediumLarge</item>
-		<item name="android:scaleType">fitCenter</item>
-	</style>
-
-	<style name="floatingButtonOmniStyle3">
-		<item name="android:layout_width">@dimen/imageButtonContainerSize3</item>
-		<item name="android:layout_height">@dimen/imageButtonContainerSize3</item>
-		<item name="android:padding">@dimen/spacingMedium</item>
-		<item name="android:scaleType">fitCenter</item>
-	</style>
-
-	<style name="settingsSheetButton">
-		<item name="android:layout_width">0dp</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:layout_weight">1</item>
-		<item name="android:layout_marginVertical">@dimen/spacingLarge</item>
-		<item name="android:elevation">@dimen/elevationMedium</item>
+	<style name="Pill">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">@dimen/pillHeight</item>
 		<item name="android:gravity">center</item>
-		<item name="android:orientation">horizontal</item>
+		<item name="android:paddingStart">20dp</item>
+		<item name="android:paddingEnd">26dp</item>
+		<item name="android:drawablePadding">10dp</item>
+		<item name="android:textSize">@dimen/textTime</item>
+		<item name="android:fontFamily">sans-serif-medium</item>
+		<item name="android:textAllCaps">false</item>
+		<item name="android:includeFontPadding">false</item>
+		<item name="android:background">@drawable/bg_pill_chip</item>
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:drawableTint">@color/textPrimary</item>
+		<item name="android:stateListAnimator">@null</item>
+		<item name="android:minWidth">0dp</item>
+		<item name="android:minHeight">0dp</item>
+	</style>
+	<style name="Chip" parent="Pill">
+		<item name="android:layout_height">@dimen/chipHeight</item>
+		<item name="android:paddingStart">20dp</item>
+		<item name="android:paddingEnd">20dp</item>
+		<item name="android:fontFamily">sans-serif</item>
+		<item name="android:background">@drawable/bg_pill_selectable</item>
+		<item name="android:textColor">@color/text_on_selectable</item>
+	</style>
+	<style name="Segment" parent="Pill">
+		<item name="android:layout_height">@dimen/segmentHeight</item>
+		<item name="android:paddingStart">24dp</item>
+		<item name="android:paddingEnd">24dp</item>
+		<item name="android:fontFamily">sans-serif</item>
+		<item name="android:background">@drawable/bg_segment</item>
+		<item name="android:textColor">@color/text_on_selectable</item>
+	</style>
+	<style name="StepperButton">
+		<item name="android:layout_width">@dimen/roundButton</item>
+		<item name="android:layout_height">@dimen/roundButton</item>
+		<item name="android:background">@drawable/bg_round_chip</item>
+		<item name="android:gravity">center</item>
+		<item name="android:textSize">32sp</item>
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:includeFontPadding">false</item>
+		<item name="android:stateListAnimator">@null</item>
+		<item name="android:minWidth">0dp</item>
+		<item name="android:minHeight">0dp</item>
+		<item name="android:padding">0dp</item>
 	</style>
 </resources>

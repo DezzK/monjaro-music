@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- Now playing -->
+	<string name="nothingPlaying">Ничего не играет</string>
+	<string name="nothingPlayingHint">Выберите трек в списке</string>
+	<string name="trackOf">трек %1$d из %2$d</string>
+	<string name="chapterNumbered">Глава %1$d</string>
+	<string name="chapterOf">Глава %1$d из %2$d</string>
+	<string name="chapterOfTitled">Глава %1$d из %2$d · %3$s</string>
+	<string name="chapterNext">Глава %1$d · %2$s</string>
+	<string name="bookProgress">книга %1$s / %2$s</string>
+	<string name="upNext">Далее</string>
+	<string name="upNextShuffle">в случайном порядке</string>
+	<string name="upNextEnd">конец очереди</string>
+	<string name="queuePill">Очередь · %1$d</string>
+
+	<!-- Library -->
+	<string name="storages">Хранилища</string>
+	<string name="internalStorage">Внутренняя память</string>
+	<string name="usbStorage">USB-накопитель</string>
+	<string name="usbStorageNumbered">USB-накопитель %1$d</string>
+	<string name="emptyFolder">В этой папке нет музыки</string>
+	<string name="nothingFound">Ничего не найдено</string>
+	<string name="playingHere">играет здесь</string>
+	<string name="queueTitle">Очередь</string>
+	<string name="chapterStart">с %1$s</string>
+	<string name="chapterStartRemaining">с %1$s · осталось %2$s</string>
+	<string name="searchHint">Поиск в папке</string>
+	<string name="selected">Выбрано: %1$d</string>
+	<string name="selectAll">Все</string>
+	<string name="actionPlay">Играть</string>
+	<string name="actionAddToQueue">В очередь</string>
+	<string name="actionDelete">Удалить</string>
+	<string name="actionClearQueue">Очистить очередь</string>
+	<string name="backToList">К списку</string>
+	<string name="backToChapters">К главам</string>
+	<string name="backToPlayer">К плееру</string>
+
+	<plurals name="trackCount">
+		<item quantity="one">%d трек</item>
+		<item quantity="few">%d трека</item>
+		<item quantity="many">%d треков</item>
+		<item quantity="other">%d трека</item>
+	</plurals>
+	<plurals name="folderCount">
+		<item quantity="one">%d папка</item>
+		<item quantity="few">%d папки</item>
+		<item quantity="many">%d папок</item>
+		<item quantity="other">%d папки</item>
+	</plurals>
+	<plurals name="chapterCount">
+		<item quantity="one">%d глава</item>
+		<item quantity="few">%d главы</item>
+		<item quantity="many">%d глав</item>
+		<item quantity="other">%d главы</item>
+	</plurals>
+
+	<!-- Delete dialog -->
+	<string name="deleteTitleOne">Удалить трек?</string>
+	<plurals name="deleteTitleMany">
+		<item quantity="one">Удалить %d трек?</item>
+		<item quantity="few">Удалить %d трека?</item>
+		<item quantity="many">Удалить %d треков?</item>
+		<item quantity="other">Удалить %d трека?</item>
+	</plurals>
+	<string name="deleteButtonMany">Удалить %1$d</string>
+	<plurals name="deleteMore">
+		<item quantity="one">и ещё %d трек</item>
+		<item quantity="few">и ещё %d трека</item>
+		<item quantity="many">и ещё %d треков</item>
+		<item quantity="other">и ещё %d трека</item>
+	</plurals>
+	<string name="deleteNote">Файлы удалятся с накопителя насовсем и уйдут из очереди.</string>
+	<string name="cancel">Отмена</string>
+	<plurals name="deleteFailed">
+		<item quantity="one">Не удалось удалить %d файл</item>
+		<item quantity="few">Не удалось удалить %d файла</item>
+		<item quantity="many">Не удалось удалить %d файлов</item>
+		<item quantity="other">Не удалось удалить %d файла</item>
+	</plurals>
+
+	<!-- Settings -->
+	<string name="settingsTitle">Настройки</string>
+	<string name="settingsPlayback">Воспроизведение</string>
+	<string name="settingsSpeed">Скорость</string>
+	<string name="settingsSeekJump">Перемотка при удержании</string>
+	<string name="settingsSeekJumpHint">Долгое нажатие на «предыдущий» и «следующий»</string>
+	<string name="secondsValue">%1$d с</string>
+	<string name="settingsSleepTimer">Таймер сна</string>
+	<string name="sleepOff">Выкл</string>
+	<string name="minutesValue">%1$d мин</string>
+	<string name="sleepRemaining">осталось %1$s</string>
+	<string name="settingsScreen">Экран</string>
+	<string name="settingsTheme">Тема</string>
+	<string name="settingsThemeHint">День и ночь переключаются вместе с машиной</string>
+	<string name="settingsThemeValue">Как в системе</string>
+
+	<!-- About -->
+	<string name="aboutTitle">О программе</string>
+	<string name="aboutVersion">Версия %1$s</string>
+	<string name="aboutDescription">Плеер музыки и аудиокниг по папкам для головного устройства Geely Monjaro.</string>
+	<string name="aboutAuthorLabel">Автор</string>
+	<string name="aboutOriginLabel">На основе</string>
+	<string name="aboutOrigin">Minimalist Music Player, автор Muhammad Mohsen</string>
+	<string name="aboutSourceLabel">Исходный код</string>
+	<string name="aboutSource">github.com/DezzK/monjaro-music, лицензия GPL-3.0</string>
+	<string name="aboutPageLabel">Страница программы</string>
+	<string name="tipsTitle">Чаевые автору</string>
+	<string name="tipsText">Если приложение вам пригодилось, можно поблагодарить автора чашкой кофе.</string>
+	<string name="tipsHint">Наведите камеру телефона на код</string>
+	<string name="tipsLoading">Загружаем код…</string>
+	<string name="tipsOffline">Код загрузится, когда появится интернет. Он есть и на странице программы.</string>
+
+	<!-- Cover -->
+	<string name="coverFormat">Формат</string>
+	<string name="coverFile">Файл</string>
+	<string name="coverSource">Обложка</string>
+	<string name="coverSourceEmbedded">из тегов файла</string>
+	<string name="coverSourceFolder">%1$s в папке</string>
+	<string name="coverSourceNone">нет</string>
+	<string name="bitrateValue">%1$d кбит/с</string>
+	<string name="sampleRateValue">%1$s кГц</string>
+
+	<!-- Permission -->
+	<string name="permissionTitle">Нужен доступ к файлам</string>
+	<string name="permissionText">Разрешите доступ к файлам, чтобы плеер показал музыку с накопителей.</string>
+	<string name="permissionButton">Разрешить</string>
+
+	<!-- Notification -->
+	<string name="notificationChannelName">Воспроизведение</string>
+	<string name="notificationChannelDescription">Показывает, что сейчас играет</string>
+
+	<!-- Content descriptions -->
+	<string name="cdOpenCover">Открыть обложку</string>
+	<string name="cdOpenChapters">Открыть список глав</string>
+	<string name="cdOpenQueue">Открыть очередь</string>
+	<string name="cdOpenLibrary">Библиотека</string>
+	<string name="cdOpenPlayer">Открыть плеер</string>
+	<string name="cdTipsQr">QR-код для чаевых</string>
+	<string name="cdShuffle">Перемешать</string>
+	<string name="cdPrevious">Предыдущий</string>
+	<string name="cdPlay">Играть</string>
+	<string name="cdPause">Пауза</string>
+	<string name="cdNext">Следующий</string>
+	<string name="cdRepeat">Повтор</string>
+	<string name="cdVolume">Громкость</string>
+	<string name="cdBack">Назад</string>
+	<string name="cdSearch">Поиск</string>
+	<string name="cdSettings">Настройки</string>
+	<string name="cdCancelSelection">Отменить выбор</string>
+	<string name="cdCloseSearch">Закрыть поиск</string>
+	<string name="cdRemoveFromQueue">Убрать из очереди</string>
+	<string name="cdSlower">Медленнее</string>
+	<string name="cdFaster">Быстрее</string>
+	<string name="cdLess">Меньше</string>
+	<string name="cdMore">Больше</string>
+</resources>

@@ -3,23 +3,10 @@ package com.github.dezzk.monjaro_music.core.ext
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.SharedPreferences
-import android.content.res.Resources
-import android.graphics.BitmapFactory
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.os.Handler
-import android.support.v4.media.MediaMetadataCompat
 import android.util.Log
-import android.util.TypedValue
-import android.view.View
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import androidx.appcompat.widget.AppCompatImageView
-import androidx.appcompat.widget.LinearLayoutCompat
-import androidx.core.app.NotificationCompat
-import androidx.viewbinding.ViewBinding
-import com.github.dezzk.monjaro_music.core.Moirai
+import java.util.Locale
 import java.util.Timer
+import java.util.concurrent.TimeUnit
 
 
 /**
@@ -48,20 +35,6 @@ fun Timer?.cancelSafe() {
 	}
 }
 
-fun Number.toDip(context: Context): Float {
-	return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, this.toFloat(), context.resources.displayMetrics)
-}
-fun View.setLayoutMargins(left: Number, top: Number, right: Number, bottom: Number) {
-	val params = when (this.layoutParams) {
-		is FrameLayout.LayoutParams -> FrameLayout.LayoutParams(this.layoutParams.width, this.layoutParams.height)
-		is LinearLayoutCompat.LayoutParams -> LinearLayoutCompat.LayoutParams(this.layoutParams.width, this.layoutParams.height)
-		else -> LinearLayout.LayoutParams(this.layoutParams.width, this.layoutParams.height) // default to LinearLayout
-	}
-
-	params.setMargins(left.toInt(), top.toInt(), right.toInt(), bottom.toInt())
-	this.layoutParams = params
-}
-
 fun SharedPreferences.put(key: String, value: Any) {
 	val editor = this.edit()
 
@@ -76,39 +49,13 @@ fun SharedPreferences.put(key: String, value: Any) {
 	editor.apply()
 }
 
-val ViewBinding.context: Context
-	get() = this.root.context
+/** Every time on screen is written this way: "3:18" under an hour, "1:12:40" from an hour up. */
+fun formatDuration(durationMillis: Long): String {
+	val millis = durationMillis.coerceAtLeast(0L)
+	val hours = TimeUnit.MILLISECONDS.toHours(millis)
+	val minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % 60
+	val seconds = TimeUnit.MILLISECONDS.toSeconds(millis) % 60
 
-val ViewBinding.resources: Resources
-	get() = this.root.resources
-
-// coroutines, nay!!
-fun AppCompatImageView.setEncodedBitmapAsync(encodedBitmap: ByteArray?, handler: Handler = Moirai.BG) {
-	if (encodedBitmap == null) {
-		setImageResource(android.R.color.transparent)
-		return
-	}
-
-	handler.post {
-		val bitmap = BitmapFactory.decodeByteArray(encodedBitmap, 0, encodedBitmap.size)
-		post {
-			setImageBitmap(bitmap)
-			val matrix = ColorMatrix().apply {
-				setSaturation(0f)
-			}
-			colorFilter = ColorMatrixColorFilter(matrix)
-		}
-	}
-}
-fun MediaMetadataCompat.Builder.putEncodedBitmap(key: String, encodedBitmap: ByteArray?) {
-	val bitmap = encodedBitmap?.let {
-		BitmapFactory.decodeByteArray(encodedBitmap, 0, encodedBitmap.size)
-	}
-	this.putBitmap(key, bitmap)
-}
-fun NotificationCompat.Builder.setLargeIcon(encodedBitmap: ByteArray?) {
-	val bitmap = encodedBitmap?.let {
-		BitmapFactory.decodeByteArray(encodedBitmap, 0, encodedBitmap.size)
-	}
-	this.setLargeIcon(bitmap)
+	return if (hours > 0) String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
+	else String.format(Locale.US, "%d:%02d", minutes, seconds)
 }

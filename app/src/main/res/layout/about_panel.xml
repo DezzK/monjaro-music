@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true"
+	android:scrollbars="none">
+
+	<!-- The details and the tips card side by side; a narrow card stacks them, the tips card first. -->
+	<LinearLayout
+		android:id="@+id/aboutContent"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:baselineAligned="false"
+		android:orientation="horizontal">
+
+		<LinearLayout
+			android:id="@+id/aboutDetails"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:orientation="vertical">
+
+			<TextView
+				style="@style/Text.Title"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="@string/appName" />
+
+			<TextView
+				style="@style/Text.Body.Secondary"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/spaceMedium"
+				android:lineSpacingMultiplier="1.15"
+				android:text="@string/aboutDescription"
+				android:textSize="@dimen/textTime" />
+
+			<!-- Author, origin, source and page, filled in by AboutPanel. -->
+			<LinearLayout
+				android:id="@+id/aboutRows"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/spaceLarge"
+				android:divider="@drawable/divider"
+				android:orientation="vertical"
+				android:showDividers="beginning|middle" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/tipsCard"
+			android:layout_width="@dimen/tipsCardWidth"
+			android:layout_height="match_parent"
+			android:layout_marginStart="@dimen/aboutColumnGap"
+			android:background="@drawable/bg_tips_card"
+			android:gravity="center"
+			android:orientation="vertical"
+			android:padding="@dimen/tipsCardPadding">
+
+			<TextView
+				style="@style/Text.Medium"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:drawableStart="@drawable/ic_coffee"
+				android:drawablePadding="10dp"
+				android:drawableTint="@color/primary"
+				android:gravity="center_vertical"
+				android:text="@string/tipsTitle"
+				android:textSize="@dimen/textArtist" />
+
+			<TextView
+				style="@style/Text.Body.Secondary"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/spaceMedium"
+				android:gravity="center"
+				android:lineSpacingMultiplier="1.15"
+				android:text="@string/tipsText" />
+
+			<FrameLayout
+				android:id="@+id/qrFrame"
+				android:layout_width="@dimen/qrFrameSize"
+				android:layout_height="@dimen/qrFrameSize"
+				android:layout_marginTop="@dimen/spaceLarge"
+				android:background="@drawable/bg_qr_empty"
+				android:padding="@dimen/qrFramePadding">
+
+				<ImageView
+					android:id="@+id/qrCode"
+					android:layout_width="match_parent"
+					android:layout_height="match_parent"
+					android:contentDescription="@string/cdTipsQr"
+					android:scaleType="fitCenter"
+					android:visibility="gone" />
+
+				<TextView
+					android:id="@+id/qrMessage"
+					style="@style/Text.Caption"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_gravity="center"
+					android:gravity="center"
+					android:lineSpacingMultiplier="1.15"
+					tools:text="@string/tipsOffline" />
+			</FrameLayout>
+
+			<TextView
+				style="@style/Text.Caption"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/spaceMedium"
+				android:gravity="center"
+				android:text="@string/tipsHint" />
+		</LinearLayout>
+	</LinearLayout>
+</ScrollView>

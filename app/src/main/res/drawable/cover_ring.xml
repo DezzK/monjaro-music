@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marks the thumbnail while its cover is open in the library card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+	<stroke android:width="@dimen/coverRing" android:color="@color/primary" />
+	<corners android:radius="@dimen/coverRadius" />
+</shape>

@@ -1,52 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<dimen name="breadcrumbBarHeight">40dp</dimen>
-	<dimen name="mediaInfoBarHeight">80dp</dimen>
-	<dimen name="seekBarHeight">84dp</dimen>
-	<dimen name="seekBarMargin">112dp</dimen>
-	<dimen name="imageButtonContainerSize">110dp</dimen>
-	<dimen name="imageButtonContainerSize2">96dp</dimen>
-	<dimen name="imageButtonContainerSize3">64dp</dimen>
-	<dimen name="fabMarginedSize">150dp</dimen>
-	<dimen name="chapterIndicatorWidth">2dp</dimen>
-	<dimen name="chapterIndicatorHeight">8dp</dimen>
-	<dimen name="settingsHiddenMargin">-968dp</dimen>
+	<!-- The head unit screens are 1920×720 at 160 dpi, so 1 dp is one pixel. With the system panel
+	     shown the window is 1770 dp wide; the layout stretches the library card to fill the rest. -->
 
-	<integer name="fabMenuExpandedBackgroundScale">1</integer>
-	<dimen name="fabMenuExpandedBackgroundRadius">760dp</dimen>
-	<dimen name="fabMenuExpandedRadius">300dp</dimen>
+	<!-- Window and cards -->
+	<dimen name="windowPadding">20dp</dimen>
+	<dimen name="cardGap">20dp</dimen>
+	<dimen name="cardRadius">20dp</dimen>
+	<!-- On the passenger screen the system panel sits on the right and covers this much of the window. -->
+	<dimen name="passengerPanelOverlap">32dp</dimen>
 
-	<dimen name="spacingZero">0dp</dimen>
-	<dimen name="spacingSmall">4dp</dimen>
-	<dimen name="spacingSmallMedium">12dp</dimen>
-	<dimen name="spacingMedium">16dp</dimen>
-	<dimen name="spacingExtraMedium">20dp</dimen> <!-- :D :D -->
-	<dimen name="spacingMediumLarge">24dp</dimen>
-	<dimen name="spacingExtraMediumLarge">28dp</dimen>
-	<dimen name="spacingLarge">32dp</dimen>
-	<dimen name="spacingXLarge">48dp</dimen>
-	<dimen name="spacingXXLarge">64dp</dimen>
-	<dimen name="spacingXXXLarge">88dp</dimen>
+	<!-- Now playing card. The *Compact sizes are for the wide part of a split (ThemeOverlay.Player.Compact). -->
+	<dimen name="nowPlayingWidth">600dp</dimen>
+	<dimen name="nowPlayingWidthCompact">460dp</dimen>
+	<dimen name="nowPlayingPadding">32dp</dimen>
+	<dimen name="nowPlayingPaddingCompact">28dp</dimen>
+	<dimen name="coverThumbSize">200dp</dimen>
+	<dimen name="coverThumbSizeCompact">160dp</dimen>
+	<dimen name="coverRadius">16dp</dimen>
+	<dimen name="coverRing">4dp</dimen>
+	<dimen name="coverTextGap">24dp</dimen>
+	<dimen name="coverTextGapCompact">20dp</dimen>
+	<dimen name="seekBarHeight">40dp</dimen>
+	<dimen name="seekTrackHeight">8dp</dimen>
+	<dimen name="seekThumbSize">28dp</dimen>
+	<dimen name="volumeThumbSize">24dp</dimen>
+	<!-- Half a thumb: the room a seek bar leaves at each end so its thumb is not cut off. The seek
+	     bar also reaches out by as much, so its track lines up with the times under it. -->
+	<dimen name="seekThumbInset">14dp</dimen>
+	<dimen name="seekThumbOverhang">-14dp</dimen>
+	<dimen name="volumeThumbInset">12dp</dimen>
+	<dimen name="thumbRing">4dp</dimen>
+	<dimen name="bookProgressHeight">6dp</dimen>
+	<dimen name="bookProgressGap">3dp</dimen>
+	<dimen name="transportSmall">72dp</dimen>
+	<dimen name="transportMedium">96dp</dimen>
+	<dimen name="transportPlay">116dp</dimen>
+	<!-- Padding that leaves a 34, 50 and 54 dp icon inside the 72, 96 and 116 dp buttons. -->
+	<dimen name="transportSmallPadding">19dp</dimen>
+	<dimen name="transportMediumPadding">23dp</dimen>
+	<dimen name="transportPlayPadding">31dp</dimen>
+	<dimen name="transportSmallCompact">60dp</dimen>
+	<dimen name="transportMediumCompact">80dp</dimen>
+	<dimen name="transportPlayCompact">100dp</dimen>
+	<!-- 30, 44 and 48 dp icons in the compact buttons. -->
+	<dimen name="transportSmallPaddingCompact">15dp</dimen>
+	<dimen name="transportMediumPaddingCompact">18dp</dimen>
+	<dimen name="transportPlayPaddingCompact">26dp</dimen>
+	<dimen name="volumeRowHeight">48dp</dimen>
+	<dimen name="volumeIcon">34dp</dimen>
+	<dimen name="volumeIconCompact">30dp</dimen>
+	<dimen name="volumeValueWidth">36dp</dimen>
+	<dimen name="volumeValueWidthCompact">32dp</dimen>
+	<!-- With the 1 dp divider above it the footer takes 64 dp. -->
+	<dimen name="footerHeight">63dp</dimen>
+	<dimen name="footerPillHeight">40dp</dimen>
+	<!-- The narrow split's library button, a 30 dp folder in it. -->
+	<dimen name="libraryButtonSize">56dp</dimen>
+	<dimen name="libraryButtonPadding">13dp</dimen>
+	<dimen name="chapterChipHeight">48dp</dimen>
+	<!-- The narrow split's mini player under the library list. -->
+	<dimen name="miniPlayerHeight">88dp</dimen>
+	<dimen name="miniPlayerRadius">16dp</dimen>
+	<dimen name="miniCoverSize">64dp</dimen>
+	<dimen name="miniCoverRadius">10dp</dimen>
+	<dimen name="miniProgressHeight">4dp</dimen>
 
-	<dimen name="textSmall">20sp</dimen>
-	<dimen name="textMedium">24sp</dimen>
-	<dimen name="textLarge">32sp</dimen>
-	<dimen name="textHuge">40sp</dimen>
+	<!-- Library card -->
+	<dimen name="libraryPaddingHorizontal">28dp</dimen>
+	<dimen name="libraryPaddingVertical">24dp</dimen>
+	<dimen name="headerHeight">44dp</dimen>
+	<dimen name="navRowHeight">64dp</dimen>
+	<dimen name="navRowMarginTop">8dp</dimen>
+	<dimen name="listMarginTop">12dp</dimen>
+	<dimen name="roundButton">64dp</dimen>
+	<!-- A 30 dp icon in a 64 dp round button; 28 dp for the close cross. -->
+	<dimen name="roundButtonPadding">17dp</dimen>
+	<dimen name="roundButtonClosePadding">18dp</dimen>
+	<dimen name="chipHeight">52dp</dimen>
+	<dimen name="pillHeight">64dp</dimen>
+	<dimen name="coverLargeGap">40dp</dimen>
+	<!-- The large cover is as tall as the card's content: 720 - 2 × (20 + 24). -->
+	<dimen name="coverLargeSize">632dp</dimen>
 
-	<dimen name="cornerRadiusSmall">6dp</dimen>
-	<dimen name="cornerRadiusMedium">12dp</dimen>
-	<dimen name="cornerRadiusLarge">18dp</dimen>
-	<dimen name="cornerRadiusXLarge">24dp</dimen>
+	<!-- List rows -->
+	<dimen name="rowHeight">84dp</dimen>
+	<dimen name="rowRadius">14dp</dimen>
+	<dimen name="rowPaddingHorizontal">20dp</dimen>
+	<dimen name="rowGap">22dp</dimen>
+	<dimen name="rowLeadingSize">40dp</dimen>
+	<dimen name="rowRemoveButton">56dp</dimen>
+	<dimen name="rowIconFolder">34dp</dimen>
+	<dimen name="rowIconNote">30dp</dimen>
+	<dimen name="rowIconPlaying">32dp</dimen>
+	<dimen name="rowIconCheck">36dp</dimen>
 
-	<dimen name="elevationZero">0dp</dimen>
-	<dimen name="elevationSmall">4dp</dimen>
-	<dimen name="elevationMedium">8dp</dimen>
-	<dimen name="elevationLarge">12dp</dimen>
-	<dimen name="elevationXLarge">24dp</dimen>
+	<!-- Settings -->
+	<dimen name="settingsMaxWidth">1000dp</dimen>
+	<dimen name="settingsRowHeight">84dp</dimen>
+	<dimen name="stepperValueWidth">110dp</dimen>
+	<dimen name="segmentHeight">60dp</dimen>
 
-	<dimen name="transparent">0</dimen>
-	<dimen name="opaque">1</dimen>
+	<!-- About: the tips card beside the details, the QR code in it -->
+	<dimen name="aboutColumnGap">40dp</dimen>
+	<dimen name="tipsCardWidth">400dp</dimen>
+	<dimen name="tipsCardPadding">28dp</dimen>
+	<dimen name="tipsCardRadius">20dp</dimen>
+	<dimen name="qrFrameSize">240dp</dimen>
+	<dimen name="qrFramePadding">12dp</dimen>
+	<dimen name="qrFrameRadius">12dp</dimen>
 
-	<dimen name="durationQuick">200</dimen>
-	<dimen name="durationQuicker">150</dimen>
-	<dimen name="durationSlow">500</dimen>
+	<!-- Delete dialog -->
+	<dimen name="dialogWidth">680dp</dimen>
+	<dimen name="dialogPadding">40dp</dimen>
+	<dimen name="dialogRadius">24dp</dimen>
+	<dimen name="dialogButtonHeight">72dp</dimen>
+
+	<!-- Spacing -->
+	<dimen name="spaceXSmall">4dp</dimen>
+	<dimen name="spaceMedium">12dp</dimen>
+	<dimen name="spaceLarge">20dp</dimen>
+
+	<!-- Text -->
+	<dimen name="textTitle">32sp</dimen>
+	<dimen name="textTitleCompact">28sp</dimen>
+	<dimen name="textDialogTitle">30sp</dimen>
+	<dimen name="textRowTitle">26sp</dimen>
+	<dimen name="textArtist">24sp</dimen>
+	<dimen name="textTime">22sp</dimen>
+	<dimen name="textBody">20sp</dimen>
+	<dimen name="textCaption">18sp</dimen>
+	<dimen name="textSmall">16sp</dimen>
 </resources>

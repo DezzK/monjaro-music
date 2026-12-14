@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="@dimen/rowHeight"
+	android:background="@drawable/bg_row"
+	android:gravity="center_vertical"
+	android:orientation="horizontal"
+	android:paddingStart="@dimen/rowPaddingHorizontal"
+	android:paddingEnd="@dimen/rowPaddingHorizontal">
+
+	<FrameLayout
+		android:layout_width="@dimen/rowLeadingSize"
+		android:layout_height="@dimen/rowLeadingSize">
+
+		<ImageView
+			android:id="@+id/leadingIcon"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center"
+			android:importantForAccessibility="no"
+			tools:src="@drawable/ic_note" />
+
+		<TextView
+			android:id="@+id/leadingNumber"
+			style="@style/Text.Medium"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center"
+			android:fontFeatureSettings="tnum"
+			android:textSize="@dimen/textTime"
+			android:visibility="gone"
+			tools:text="3" />
+	</FrameLayout>
+
+	<LinearLayout
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="@dimen/rowGap"
+		android:layout_weight="1"
+		android:orientation="vertical">
+
+		<TextView
+			android:id="@+id/rowTitle"
+			style="@style/Text.RowTitle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			tools:text="Highway at Dawn" />
+
+		<TextView
+			android:id="@+id/rowSubtitle"
+			style="@style/Text.Caption"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="@dimen/spaceXSmall"
+			android:ellipsize="end"
+			android:maxLines="1"
+			tools:text="Northern Lights" />
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/playingHere"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="@dimen/rowGap"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:visibility="gone">
+
+		<ImageView
+			android:layout_width="22dp"
+			android:layout_height="22dp"
+			android:importantForAccessibility="no"
+			android:src="@drawable/ic_equalizer"
+			app:tint="@color/primary" />
+
+		<TextView
+			style="@style/Text.Caption"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="8dp"
+			android:text="@string/playingHere"
+			android:textColor="@color/primary" />
+	</LinearLayout>
+
+	<TextView
+		android:id="@+id/rowTrailing"
+		style="@style/Text.Body.Secondary"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="@dimen/rowGap"
+		android:fontFeatureSettings="tnum"
+		tools:text="4:05" />
+
+	<ImageView
+		android:id="@+id/rowChevron"
+		android:layout_width="28dp"
+		android:layout_height="28dp"
+		android:layout_marginStart="@dimen/rowGap"
+		android:importantForAccessibility="no"
+		android:src="@drawable/ic_chevron_right"
+		android:visibility="gone"
+		app:tint="@color/textSecondary" />
+
+	<ImageButton
+		android:id="@+id/rowRemove"
+		android:layout_width="@dimen/rowRemoveButton"
+		android:layout_height="@dimen/rowRemoveButton"
+		android:layout_marginStart="@dimen/spaceMedium"
+		android:background="@drawable/bg_round_ripple"
+		android:contentDescription="@string/cdRemoveFromQueue"
+		android:padding="15dp"
+		android:scaleType="fitCenter"
+		android:src="@drawable/ic_close"
+		android:visibility="gone"
+		app:tint="@color/textSecondary" />
+</LinearLayout>

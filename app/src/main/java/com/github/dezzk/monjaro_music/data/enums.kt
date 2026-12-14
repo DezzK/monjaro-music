@@ -1,8 +1,5 @@
 package com.github.dezzk.monjaro_music.data
 
-import android.view.ViewConfiguration
-import androidx.core.view.animation.PathInterpolatorCompat
-
 /**
  * Created by muhammad.mohsen on 11/3/2018.
  * just general constants
@@ -10,31 +7,20 @@ import androidx.core.view.animation.PathInterpolatorCompat
 
 object Const {
 	const val MINIMALIST_SHARED_PREFERENCES = "Minimalist"
+
+	/** "Previous" restarts the current chapter when it has played longer than this. */
 	const val PREV_THRESHOLD = 5000L
-
-	const val PRIVACY_POLICY_URL = "https://muhammad-mohsen.github.io/minimalist-music-kotlin/"
-
-	val exponentialInterpolator = PathInterpolatorCompat.create(.19F, 1F, .22F, 1F)
 }
 
-// defines the explorer recycler view adapter view types
-// also used to determine the interaction (click, long click) source
-object ItemType {
-	const val DIRECTORY = 0
-	const val TRACK = 1
-	const val CRUMB = 2
-}
+/** The values the settings screen offers, and their defaults. */
+object Settings {
+	const val SPEED_MIN = 0.5F
+	const val SPEED_MAX = 2F
+	const val SPEED_STEP = 0.25F
+	const val SPEED_DEFAULT = 1F
 
-object FabMenu {
-	val DELAY = ViewConfiguration.getTapTimeout().toLong() * 2
-	const val DURATION = 200L
+	val SEEK_JUMP_SECONDS = listOf(5, 10, 15, 30, 45, 60, 90, 120, 180, 300)
+	const val SEEK_JUMP_DEFAULT = 60
 
-	const val ANGLE_BRACKET_ARC =35F
-	const val ANGLE_OFFSET = 5F
-	const val GESTURE_MIN_DISTANCE = 230
-
-	const val BUTTON_NEXT = 0
-	const val BUTTON_REPEAT = 1
-	const val BUTTON_SHUFFLE = 2
-	const val BUTTON_PREV = 3
+	val SLEEP_TIMER_MINUTES = listOf(15, 30, 60)
 }

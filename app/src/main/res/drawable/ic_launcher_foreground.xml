@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Climate+'s knob turned into a player: the dark knob carries a play sign, and the arc around it
+     is the track's progress with a white thumb at its end. Centered at (54, 54); the ring's outer
+     edge (radius 27) stays inside the safe circle (33). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:aapt="http://schemas.android.com/aapt"
+	android:width="108dp"
+	android:height="108dp"
+	android:viewportWidth="108"
+	android:viewportHeight="108">
+
+	<!-- The whole track, then the played part: 60% clockwise from the top. -->
+	<path
+		android:pathData="M30,54a24,24 0,1 0,48,0a24,24 0,1 0,-48,0"
+		android:strokeColor="#FFD3DAE5"
+		android:strokeWidth="6" />
+	<path
+		android:pathData="M54,30A24,24 0,1 1,39.89,73.42"
+		android:strokeLineCap="round"
+		android:strokeWidth="6">
+		<aapt:attr name="android:strokeColor">
+			<gradient
+				android:endX="78"
+				android:endY="0"
+				android:startX="30"
+				android:startY="0"
+				android:type="linear">
+				<item android:color="#FF8E6CF0" android:offset="0" />
+				<item android:color="#FF2F80FF" android:offset="1" />
+			</gradient>
+		</aapt:attr>
+	</path>
+
+	<!-- Knob: a soft shadow below it, then the knob itself. -->
+	<path
+		android:fillAlpha="0.12"
+		android:fillColor="#FF000000"
+		android:pathData="M39,55.5a15,15 0,1 0,30,0a15,15 0,1 0,-30,0" />
+	<path android:pathData="M39,54a15,15 0,1 0,30,0a15,15 0,1 0,-30,0">
+		<aapt:attr name="android:fillColor">
+			<gradient
+				android:endX="0"
+				android:endY="69"
+				android:startX="0"
+				android:startY="39"
+				android:type="linear">
+				<item android:color="#FF2C3344" android:offset="0" />
+				<item android:color="#FF141821" android:offset="1" />
+			</gradient>
+		</aapt:attr>
+	</path>
+
+	<path
+		android:fillColor="#FFFFFFFF"
+		android:pathData="M50.5,47.5L61,54L50.5,60.5Z"
+		android:strokeColor="#FFFFFFFF"
+		android:strokeLineJoin="round"
+		android:strokeWidth="1.6" />
+	<path
+		android:fillColor="#FFFFFFFF"
+		android:pathData="M35.89,73.42a4,4 0,1 0,8,0a4,4 0,1 0,-8,0"
+		android:strokeColor="#FF1C2130"
+		android:strokeWidth="1.2" />
+</vector>

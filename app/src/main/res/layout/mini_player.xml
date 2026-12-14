@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The narrow split's mini player under the library: what plays, play/pause and next. Tapping
+     the track opens the player card. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="@dimen/miniPlayerHeight"
+	android:background="@drawable/bg_mini_player">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingEnd="@dimen/spaceMedium">
+
+		<LinearLayout
+			android:id="@+id/miniOpen"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1"
+			android:background="@drawable/bg_footer"
+			android:clickable="true"
+			android:contentDescription="@string/cdOpenPlayer"
+			android:focusable="true"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingStart="@dimen/spaceMedium">
+
+			<ImageView
+				android:id="@+id/miniCover"
+				android:layout_width="@dimen/miniCoverSize"
+				android:layout_height="@dimen/miniCoverSize"
+				android:background="@drawable/bg_mini_cover"
+				android:importantForAccessibility="no"
+				android:scaleType="centerCrop"
+				android:src="@drawable/cover_placeholder" />
+
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="14dp"
+				android:layout_weight="1"
+				android:orientation="vertical">
+
+				<TextView
+					android:id="@+id/miniTitle"
+					style="@style/Text.Medium"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:ellipsize="end"
+					android:maxLines="1"
+					android:textSize="@dimen/textArtist"
+					tools:text="Steel and Rain" />
+
+				<TextView
+					android:id="@+id/miniSubtitle"
+					style="@style/Text.Caption"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="@dimen/spaceXSmall"
+					android:ellipsize="end"
+					android:fontFeatureSettings="tnum"
+					android:maxLines="1"
+					tools:text="Northern Lights · 1:16 / 3:18" />
+			</LinearLayout>
+		</LinearLayout>
+
+		<ImageButton
+			android:id="@+id/miniPlayPause"
+			android:layout_width="@dimen/roundButton"
+			android:layout_height="@dimen/roundButton"
+			android:layout_marginStart="@dimen/spaceMedium"
+			android:background="@drawable/bg_round_primary"
+			android:contentDescription="@string/cdPlay"
+			android:padding="@dimen/roundButtonPadding"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_play"
+			app:tint="@color/onPrimary" />
+
+		<ImageButton
+			android:id="@+id/miniNext"
+			android:layout_width="@dimen/roundButton"
+			android:layout_height="@dimen/roundButton"
+			android:layout_marginStart="@dimen/spaceXSmall"
+			android:background="@drawable/bg_round_ripple"
+			android:contentDescription="@string/cdNext"
+			android:padding="@dimen/roundButtonPadding"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_next"
+			app:tint="@color/textPrimary" />
+	</LinearLayout>
+
+	<ProgressBar
+		android:id="@+id/miniProgress"
+		style="?android:attr/progressBarStyleHorizontal"
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/miniProgressHeight"
+		android:layout_gravity="bottom"
+		android:importantForAccessibility="no"
+		android:maxHeight="@dimen/miniProgressHeight"
+		android:minHeight="@dimen/miniProgressHeight"
+		android:progressDrawable="@drawable/mini_progress" />
+</FrameLayout>

@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="?attr/playerCardWidth"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_card"
+	android:clipChildren="false"
+	android:clipToPadding="false"
+	android:orientation="vertical"
+	android:padding="?attr/playerPadding">
+
+	<!-- Cover and titles. The top of the card sits in the shade's swipe zone, so nothing here
+	     needs a precise tap except the cover, which is large. -->
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
+
+		<ImageView
+			android:id="@+id/cover"
+			android:layout_width="?attr/playerCoverSize"
+			android:layout_height="?attr/playerCoverSize"
+			android:background="@drawable/bg_cover"
+			android:contentDescription="@string/cdOpenCover"
+			android:scaleType="centerCrop"
+			android:src="@drawable/cover_placeholder" />
+
+		<LinearLayout
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="?attr/playerCoverGap"
+			android:layout_weight="1"
+			android:orientation="vertical">
+
+			<TextView
+				android:id="@+id/title"
+				style="@style/Text.Title"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:ellipsize="end"
+				android:lineSpacingMultiplier="1.1"
+				android:maxLines="2"
+				android:textSize="?attr/playerTitleSize"
+				tools:text="Steel and Rain" />
+
+			<TextView
+				android:id="@+id/artist"
+				style="@style/Text.Artist"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:ellipsize="end"
+				android:maxLines="1"
+				android:textSize="?attr/playerArtistSize"
+				tools:text="Northern Lights" />
+
+			<TextView
+				android:id="@+id/subtitle"
+				style="@style/Text.Body.Secondary"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:ellipsize="end"
+				android:maxLines="1"
+				android:textSize="?attr/playerSubtitleSize"
+				tools:text="Long Road · трек 2 из 6" />
+
+			<TextView
+				android:id="@+id/chapterChip"
+				android:layout_width="wrap_content"
+				android:layout_height="@dimen/chapterChipHeight"
+				android:layout_marginTop="10dp"
+				android:background="@drawable/bg_pill_soft_selectable"
+				android:contentDescription="@string/cdOpenChapters"
+				android:drawableEnd="@drawable/ic_chevron_right"
+				android:drawablePadding="6dp"
+				android:drawableTint="@color/text_on_soft_selectable"
+				android:ellipsize="end"
+				android:fontFamily="sans-serif-medium"
+				android:gravity="center_vertical"
+				android:includeFontPadding="false"
+				android:maxLines="1"
+				android:paddingStart="18dp"
+				android:paddingEnd="12dp"
+				android:textColor="@color/text_on_soft_selectable"
+				android:textSize="@dimen/textCaption"
+				android:visibility="gone"
+				tools:text="Глава 3 из 12 · Перевал" />
+		</LinearLayout>
+	</LinearLayout>
+
+	<Space
+		android:layout_width="0dp"
+		android:layout_height="0dp"
+		android:layout_weight="1" />
+
+	<!-- Seek bar. Negative margins line the track up with the text while the thumb, centered on
+	     the track's ends, draws over the card's padding; the card and this row therefore clip
+	     neither their children nor to their padding. -->
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:clipChildren="false"
+		android:orientation="vertical">
+
+		<SeekBar
+			android:id="@+id/seekBar"
+			android:layout_width="match_parent"
+			android:layout_height="@dimen/seekBarHeight"
+			android:layout_marginStart="@dimen/seekThumbOverhang"
+			android:layout_marginEnd="@dimen/seekThumbOverhang"
+			android:background="@null"
+			android:maxHeight="@dimen/seekTrackHeight"
+			android:minHeight="@dimen/seekTrackHeight"
+			android:paddingStart="@dimen/seekThumbInset"
+			android:paddingEnd="@dimen/seekThumbInset"
+			android:progressDrawable="@drawable/seek_progress"
+			android:splitTrack="false"
+			android:thumb="@drawable/seek_thumb"
+			android:thumbOffset="@dimen/seekThumbInset" />
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="6dp"
+			android:orientation="horizontal">
+
+			<TextView
+				android:id="@+id/position"
+				style="@style/Text.Time"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:fontFamily="sans-serif-medium"
+				android:text="@string/blankTime"
+				android:textSize="?attr/playerTimeSize" />
+
+			<Space
+				android:layout_width="0dp"
+				android:layout_height="0dp"
+				android:layout_weight="1" />
+
+			<TextView
+				android:id="@+id/duration"
+				style="@style/Text.Time"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="@string/blankTime"
+				android:textColor="@color/textSecondary"
+				android:textSize="?attr/playerTimeSize" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/bookRow"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="6dp"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:visibility="gone">
+
+			<com.github.dezzk.monjaro_music.app.player.ChapterProgressView
+				android:id="@+id/bookProgress"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/bookProgressHeight"
+				android:layout_weight="1" />
+
+			<TextView
+				android:id="@+id/bookText"
+				style="@style/Text.Caption"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="14dp"
+				android:fontFeatureSettings="tnum"
+				tools:text="книга 1:12:40 / 9:05:33" />
+		</LinearLayout>
+	</LinearLayout>
+
+	<Space
+		android:layout_width="0dp"
+		android:layout_height="0dp"
+		android:layout_weight="1" />
+
+	<!-- Transport -->
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
+
+		<ImageButton
+			android:id="@+id/shuffle"
+			android:layout_width="?attr/playerTransportSmall"
+			android:layout_height="?attr/playerTransportSmall"
+			android:background="@drawable/bg_round_toggle"
+			android:contentDescription="@string/cdShuffle"
+			android:padding="?attr/playerTransportSmallPadding"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_shuffle"
+			app:tint="@color/icon_toggle" />
+
+		<Space
+			android:layout_width="0dp"
+			android:layout_height="0dp"
+			android:layout_weight="1" />
+
+		<ImageButton
+			android:id="@+id/previous"
+			android:layout_width="?attr/playerTransportMedium"
+			android:layout_height="?attr/playerTransportMedium"
+			android:background="@drawable/bg_round_ripple"
+			android:contentDescription="@string/cdPrevious"
+			android:padding="?attr/playerTransportMediumPadding"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_prev"
+			app:tint="@color/textPrimary" />
+
+		<Space
+			android:layout_width="0dp"
+			android:layout_height="0dp"
+			android:layout_weight="1" />
+
+		<ImageButton
+			android:id="@+id/playPause"
+			android:layout_width="?attr/playerTransportPlay"
+			android:layout_height="?attr/playerTransportPlay"
+			android:background="@drawable/bg_round_primary"
+			android:contentDescription="@string/cdPlay"
+			android:padding="?attr/playerTransportPlayPadding"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_play"
+			app:tint="@color/onPrimary" />
+
+		<Space
+			android:layout_width="0dp"
+			android:layout_height="0dp"
+			android:layout_weight="1" />
+
+		<ImageButton
+			android:id="@+id/next"
+			android:layout_width="?attr/playerTransportMedium"
+			android:layout_height="?attr/playerTransportMedium"
+			android:background="@drawable/bg_round_ripple"
+			android:contentDescription="@string/cdNext"
+			android:padding="?attr/playerTransportMediumPadding"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_next"
+			app:tint="@color/textPrimary" />
+
+		<Space
+			android:layout_width="0dp"
+			android:layout_height="0dp"
+			android:layout_weight="1" />
+
+		<ImageButton
+			android:id="@+id/repeat"
+			android:layout_width="?attr/playerTransportSmall"
+			android:layout_height="?attr/playerTransportSmall"
+			android:background="@drawable/bg_round_toggle"
+			android:contentDescription="@string/cdRepeat"
+			android:padding="?attr/playerTransportSmallPadding"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_repeat"
+			app:tint="@color/icon_toggle" />
+	</LinearLayout>
+
+	<Space
+		android:layout_width="0dp"
+		android:layout_height="0dp"
+		android:layout_weight="1" />
+
+	<!-- Volume. The passenger has no steering wheel keys, so it stays on screen. -->
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/volumeRowHeight"
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
+
+		<ImageView
+			android:layout_width="?attr/playerVolumeIcon"
+			android:layout_height="?attr/playerVolumeIcon"
+			android:contentDescription="@string/cdVolume"
+			android:src="@drawable/ic_volume"
+			app:tint="@color/textSecondary" />
+
+		<SeekBar
+			android:id="@+id/volume"
+			android:layout_width="0dp"
+			android:layout_height="@dimen/volumeRowHeight"
+			android:layout_marginStart="8dp"
+			android:layout_marginEnd="8dp"
+			android:layout_weight="1"
+			android:background="@null"
+			android:contentDescription="@string/cdVolume"
+			android:maxHeight="@dimen/seekTrackHeight"
+			android:minHeight="@dimen/seekTrackHeight"
+			android:paddingStart="@dimen/volumeThumbInset"
+			android:paddingEnd="@dimen/volumeThumbInset"
+			android:progressDrawable="@drawable/volume_progress"
+			android:splitTrack="false"
+			android:thumb="@drawable/volume_thumb"
+			android:thumbOffset="@dimen/volumeThumbInset" />
+
+		<TextView
+			android:id="@+id/volumeValue"
+			style="@style/Text.Time"
+			android:layout_width="?attr/playerVolumeValueWidth"
+			android:layout_height="wrap_content"
+			android:gravity="end"
+			android:textColor="@color/textSecondary"
+			android:textSize="?attr/playerTimeSize"
+			tools:text="17" />
+	</LinearLayout>
+
+	<Space
+		android:layout_width="0dp"
+		android:layout_height="0dp"
+		android:layout_weight="1" />
+
+	<!-- Up next: what plays after this track or chapter; opens the queue. In the narrow part of
+	     a split, where the library is not beside the player, a button in front of it opens that. -->
+	<View
+		android:layout_width="match_parent"
+		android:layout_height="1dp"
+		android:background="@color/divider" />
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/footerHeight"
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
+
+		<ImageButton
+			android:id="@+id/openLibrary"
+			android:layout_width="@dimen/libraryButtonSize"
+			android:layout_height="@dimen/libraryButtonSize"
+			android:layout_marginEnd="@dimen/spaceMedium"
+			android:background="@drawable/bg_round_chip"
+			android:contentDescription="@string/cdOpenLibrary"
+			android:padding="@dimen/libraryButtonPadding"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_folder"
+			android:visibility="gone"
+			app:tint="@color/textPrimary" />
+
+		<LinearLayout
+			android:id="@+id/upNext"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1"
+			android:background="@drawable/bg_footer"
+			android:clickable="true"
+			android:contentDescription="@string/cdOpenQueue"
+			android:focusable="true"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingStart="4dp"
+			android:paddingEnd="4dp">
+
+			<ImageView
+				android:layout_width="28dp"
+				android:layout_height="28dp"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_queue"
+				app:tint="@color/textSecondary" />
+
+			<TextView
+				style="@style/Text.Caption"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="14dp"
+				android:text="@string/upNext" />
+
+			<TextView
+				android:id="@+id/upNextTitle"
+				style="@style/Text"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="14dp"
+				android:layout_weight="1"
+				android:ellipsize="end"
+				android:maxLines="1"
+				android:textSize="?attr/playerTimeSize"
+				tools:text="Echo Valley" />
+
+			<TextView
+				android:id="@+id/queuePill"
+				android:layout_width="wrap_content"
+				android:layout_height="@dimen/footerPillHeight"
+				android:layout_marginStart="14dp"
+				android:background="@drawable/bg_pill_soft_selectable"
+				android:duplicateParentState="false"
+				android:fontFamily="sans-serif-medium"
+				android:gravity="center"
+				android:includeFontPadding="false"
+				android:paddingStart="16dp"
+				android:paddingEnd="16dp"
+				android:textColor="@color/text_on_soft_selectable"
+				android:textSize="@dimen/textCaption"
+				tools:text="Очередь · 14" />
+		</LinearLayout>
+	</LinearLayout>
+</LinearLayout>

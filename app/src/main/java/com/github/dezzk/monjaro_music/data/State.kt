@@ -1,18 +1,14 @@
 package com.github.dezzk.monjaro_music.data
 
-import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import com.github.dezzk.monjaro_music.core.ext.EMPTY
-import com.github.dezzk.monjaro_music.core.ext.formatMillis
 import com.github.dezzk.monjaro_music.core.ext.put
 import com.github.dezzk.monjaro_music.data.files.Chapter
 import com.github.dezzk.monjaro_music.data.files.ExplorerFile
 import com.github.dezzk.monjaro_music.data.files.FileMetadata
 import java.io.File
-import java.lang.ref.WeakReference
-
 
 /**
  * Created by muhammad.mohsen on 11/3/2018.
@@ -25,14 +21,15 @@ object State {
 
 	private lateinit var sharedPreferences: SharedPreferences
 	lateinit var applicationContext: Context
-	lateinit var activity: WeakReference<Activity>
 
 	fun initialize(context: Context) {
 		if (initialized) return
 
 		applicationContext = context
 		sharedPreferences = context.getSharedPreferences(Const.MINIMALIST_SHARED_PREFERENCES, Context.MODE_PRIVATE)
-		playlist = Playlist(sharedPreferences)
+		FileMetadata.initialize(context)
+		queue = PlayQueue(sharedPreferences)
+		queue.setTrack(Track.path) // the queue is saved without its position: find the saved track in it
 		Track.update()
 	}
 
@@ -43,7 +40,7 @@ object State {
 		get() {
 			val savedPath = sharedPreferences.getString(Key.DIRECTORY, null) ?: ExplorerFile.ROOT
 			val savedFile = File(savedPath)
-			return if (savedFile.exists()) savedFile else File(ExplorerFile.ROOT) // only return the saved file if it exists (it could've been removed, or that the SD card is unmounted!)
+			return if (savedFile.exists()) savedFile else File(ExplorerFile.ROOT) // the saved folder may be gone, or its drive unplugged
 		}
 		set(value) = sharedPreferences.put(Key.DIRECTORY, value.absolutePath)
 
@@ -51,41 +48,14 @@ object State {
 		get() = sharedPreferences.getBoolean(Key.IS_PLAYING, false)
 		set(value) = sharedPreferences.put(Key.IS_PLAYING, value)
 
+	/** Seconds skipped by a long press on "previous" or "next". */
 	var seekJump: Int
-		get() = sharedPreferences.getInt(Key.SEEK_JUMP, 60) // 1 minute default
+		get() = sharedPreferences.getInt(Key.SEEK_JUMP, Settings.SEEK_JUMP_DEFAULT)
 		set(value) = sharedPreferences.put(Key.SEEK_JUMP, value)
 
 	var playbackSpeed: Float
-		get() = sharedPreferences.getFloat(Key.PLAYBACK_SPEED, 1F)
+		get() = sharedPreferences.getFloat(Key.PLAYBACK_SPEED, Settings.SPEED_DEFAULT)
 		set(value) = sharedPreferences.put(Key.PLAYBACK_SPEED, value)
-
-	var nightMode: Int
-		get() = sharedPreferences.getInt(Key.NIGHT_MODE, -1) // default is FOLLOW_SYSTEM
-		set(value) = sharedPreferences.put(Key.NIGHT_MODE, value)
-
-	val isSelectModeActive: Boolean
-		get() = selectedTracks.isNotEmpty()
-
-	val selectedTracks = ArrayList<String>()
-	fun updateSelectedTracks(track: String): Int {
-		return if (selectedTracks.contains(track)) { // track already in the list, remove it
-			selectedTracks.remove(track)
-			if (selectedTracks.isEmpty()) EventType.SELECT_MODE_INACTIVE else EventType.SELECT_MODE_SUB // if the list is empty, deactivate the select mode
-
-		} else {
-			selectedTracks.add(track)
-			EventType.SELECT_MODE_ADD
-		}
-	}
-
-	var isSearchModeActive = false
-
-	var isSleepTimerActive = false
-	var sleepTimer: Int
-		get() = sharedPreferences.getInt(Key.SLEEP_TIMER, 60) // 1 hour default
-		set(value) = sharedPreferences.put(Key.SLEEP_TIMER, value)
-
-	var isSettingsSheetVisible = false
 
 	// current track state props
 	// because getting the metadata is expensive, they're obtained once and stored here
@@ -93,6 +63,10 @@ object State {
 
 		val exists
 			get() = File(path).exists()
+
+		/** There is a track to show, even if its file has gone since it started playing. */
+		val isSet: Boolean
+			get() = title.isNotEmpty()
 
 		var path: String
 			get() = sharedPreferences.getString(Key.PATH, String.EMPTY) ?: String.EMPTY
@@ -103,7 +77,7 @@ object State {
 		var artist = String.EMPTY
 		var duration = 0L
 
-		var chapters: ArrayList<Chapter> = ArrayList()
+		var chapters: List<Chapter> = emptyList()
 		val hasChapters: Boolean
 			get() = chapters.size > 1
 
@@ -111,32 +85,33 @@ object State {
 			get() = sharedPreferences.getInt(Key.SEEK, 0)
 			set(value) = sharedPreferences.put(Key.SEEK, value)
 
-		val readableSeek: String
-			get() = formatMillis(seek.toLong())
-
-		val readableDuration: String
-			get() = formatMillis(duration)
-
 		fun update(filePath: String = String.EMPTY) {
 			path = filePath.ifBlank { path }
 
 			val f = File(path)
-			if (!ExplorerFile.isTrack(f)) return
+			if (!ExplorerFile.isTrack(f)) {
+				// Nothing of the previous track may linger: its chapters would steer "next".
+				title = String.EMPTY
+				album = String.EMPTY
+				artist = String.EMPTY
+				duration = 0L
+				chapters = emptyList()
+				return
+			}
 
-			// Play Store keeps saying that the ffmpeg.setDataSource throws an illegalArgumentException...
-			// to me the above check should fix that, but it didn't so I just try/catch the fucker
 			try {
 				val metadata = FileMetadata.getMetadata(f)
 				title = metadata.title
 				album = metadata.album
 				artist = metadata.artist
 				duration = metadata.duration
+				chapters = metadata.chapters
 
 			} catch (ex: Exception) { Log.e("State", "State.Track.update", ex) }
 		}
 	}
 
-	lateinit var playlist: Playlist
+	lateinit var queue: PlayQueue
 
 	// the shared preferences keys
 	internal object Key {
@@ -147,8 +122,6 @@ object State {
 		const val SEEK = "Seek"
 		const val SEEK_JUMP = "SeekJump"
 		const val PLAYBACK_SPEED = "PlaybackSpeed"
-		const val SLEEP_TIMER = "SleepTimer"
-		const val NIGHT_MODE = "NightMode"
 
 		const val REPEAT = "Repeat"
 		const val SHUFFLE = "Shuffle"
