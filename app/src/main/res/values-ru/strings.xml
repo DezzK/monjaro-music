@@ -79,6 +79,54 @@
 		<item quantity="other">Не удалось удалить %d файла</item>
 	</plurals>
 
+	<!-- Radio -->
+	<string name="radioTitle">Радио</string>
+	<string name="radioMusic">Музыка</string>
+	<string name="radioFavorites">Избранное</string>
+	<string name="radioAllStations">Все станции</string>
+	<string name="radioAllStationsShort">Все</string>
+	<string name="radioRefresh">Обновить список</string>
+	<string name="radioStop">Остановить</string>
+	<string name="radioOpenNative">Открыть штатное радио</string>
+	<string name="radioSearching">Идёт поиск станций…</string>
+	<string name="radioRefreshing">Обновляем список станций…</string>
+	<string name="radioScanProgress">%1$s %2$s · найдено %3$d</string>
+	<plurals name="radioStationCount">
+		<item quantity="one">%d станция</item>
+		<item quantity="few">%d станции</item>
+		<item quantity="many">%d станций</item>
+		<item quantity="other">%d станции</item>
+	</plurals>
+	<string name="radioNoName">Без названия</string>
+	<string name="radioNoRds">нет данных RDS</string>
+	<string name="radioFavoritesNote">Избранное общее со штатным радио, в нём до %1$d станций</string>
+	<string name="radioFavoritesFull">В избранное можно добавить до %1$d станций</string>
+	<string name="radioFavoritesEmpty">В избранном пока пусто. Отметьте звездой станцию во вкладке «Все станции»</string>
+	<string name="radioStationsEmpty">Станции не найдены. Обновите список</string>
+	<string name="radioNoStationsYet">Станций пока нет</string>
+	<string name="radioNoStationsYetHint">Список появится, когда радио ответит</string>
+	<string name="radioSeeking">Поиск станции…</string>
+	<string name="radioSeekingUp">Ищем следующую станцию вверх по диапазону</string>
+	<string name="radioSeekingDown">Ищем следующую станцию вниз по диапазону</string>
+	<string name="radioSeekingAny">Ищем следующую станцию</string>
+	<string name="radioScanning">Поиск станций</string>
+	<string name="radioScanningText">Проходим весь диапазон %1$s, найдено %2$d</string>
+	<string name="radioNoSignal">Нет сигнала</string>
+	<string name="radioNoSignalText">Здесь станция не принимается, попробуйте поиск</string>
+	<string name="radioAmNoRds">В AM нет названий станций и радиотекста</string>
+	<string name="radioConnecting">Подключаемся к радио…</string>
+	<string name="radioOff">Радио выключено</string>
+	<string name="radioOffText">Нажмите «Играть», чтобы включить FM</string>
+	<string name="radioUnavailable">Радио недоступно</string>
+	<string name="radioUnavailableText">Системный сервис радио не отвечает</string>
+	<string name="radioUnavailableNote">Музыка из библиотеки играет как обычно</string>
+	<string name="radioRetry">Повторить</string>
+	<string name="radioAddFavorite">В избранное</string>
+	<string name="radioInFavorites">В избранном</string>
+	<string name="radioHideAnnouncement">Скрыть</string>
+	<string name="radioUnitMhz">МГц</string>
+	<string name="radioUnitKhz">кГц</string>
+
 	<!-- Settings -->
 	<string name="settingsTitle">Настройки</string>
 	<string name="settingsPlayback">Воспроизведение</string>
@@ -154,4 +202,13 @@
 	<string name="cdFaster">Быстрее</string>
 	<string name="cdLess">Меньше</string>
 	<string name="cdMore">Больше</string>
+	<string name="cdStepDown">Ниже на %1$s %2$s</string>
+	<string name="cdStepUp">Выше на %1$s %2$s</string>
+	<string name="cdPreviousStation">Предыдущая станция</string>
+	<string name="cdNextStation">Следующая станция</string>
+	<string name="cdStationList">Список станций</string>
+	<string name="cdOpenRadio">Открыть радио</string>
+	<string name="cdAddFavorite">Добавить в избранное</string>
+	<string name="cdRemoveFavorite">Убрать из избранного</string>
+	<string name="cdBand">Диапазон</string>
 </resources>

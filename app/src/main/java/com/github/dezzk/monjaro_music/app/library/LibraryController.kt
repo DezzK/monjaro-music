@@ -7,10 +7,10 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import android.widget.Toast
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.github.dezzk.monjaro_music.R
 import com.github.dezzk.monjaro_music.app.TrackLabels
+import com.github.dezzk.monjaro_music.app.showCurrentRow
 import com.github.dezzk.monjaro_music.app.library.LibraryRow.Leading
 import com.github.dezzk.monjaro_music.app.library.LibraryRow.Trailing
 import com.github.dezzk.monjaro_music.app.player.PlaybackManager
@@ -30,6 +30,7 @@ import java.io.File
 /**
  * The library card: folders and tracks, and in its place the queue, the chapters, the settings with
  * the About panel under them, or the cover. Owns selection and search, which only apply to a folder.
+ * Beside the search, a button switches the window to the radio.
  */
 class LibraryController(
 	private val binding: LibraryCardBinding,
@@ -47,6 +48,11 @@ class LibraryController(
 		fun panelsCloseToPlayer(): Boolean
 
 		fun showPlayer()
+
+		/** The head unit has a radio to switch to. */
+		val radioAvailable: Boolean
+
+		fun openRadio()
 	}
 
 	private val context: Context = binding.root.context
@@ -78,6 +84,7 @@ class LibraryController(
 		binding.back.setOnClickListener { onBack() }
 		binding.search.setOnClickListener { openSearch() }
 		binding.settings.setOnClickListener { setMode(LibraryMode.SETTINGS) }
+		binding.openRadio.setOnClickListener { host.openRadio() }
 		binding.openAbout.setOnClickListener { setMode(LibraryMode.ABOUT) }
 		binding.clearQueue.setOnClickListener {
 			State.queue.clearUpcoming()
@@ -111,7 +118,7 @@ class LibraryController(
 		}
 
 		if (compact) {
-			listOf(binding.playSelected, binding.queueSelected, binding.deleteSelected, binding.clearQueue, binding.openAbout).forEach { it.showIconOnly() }
+			listOf(binding.playSelected, binding.queueSelected, binding.deleteSelected, binding.clearQueue, binding.openAbout, binding.openRadio).forEach { it.showIconOnly() }
 			settings.useCompactLayout()
 			about.useCompactLayout()
 			cover.useCompactLayout()
@@ -258,6 +265,7 @@ class LibraryController(
 		binding.back.visibility = if (!inFolder || folder.parent() != null) View.VISIBLE else View.GONE
 		binding.clearQueue.visibility = if (mode == LibraryMode.QUEUE) View.VISIBLE else View.GONE
 		binding.openAbout.visibility = if (mode == LibraryMode.SETTINGS) View.VISIBLE else View.GONE
+		binding.openRadio.visibility = if (inFolder && host.radioAvailable) View.VISIBLE else View.GONE
 		binding.search.visibility = if (inFolder) View.VISIBLE else View.GONE
 		binding.settings.visibility = if (inFolder) View.VISIBLE else View.GONE
 		binding.selectedCount.text = context.getString(R.string.selected, selection.size)
@@ -329,14 +337,7 @@ class LibraryController(
 
 		val scroll = scrollToCurrent
 		scrollToCurrent = false
-		adapter.submitList(rows) { if (scroll) scrollToCurrentRow(rows) }
-	}
-
-	private fun scrollToCurrentRow(rows: List<LibraryRow>) {
-		val position = rows.indexOfFirst { it.accent }
-		val layoutManager = binding.list.layoutManager as LinearLayoutManager
-		if (position < 0) layoutManager.scrollToPosition(0)
-		else layoutManager.scrollToPositionWithOffset(position, binding.list.height / CURRENT_ROW_OFFSET_DIVIDER)
+		adapter.submitList(rows) { if (scroll) binding.list.showCurrentRow(rows.indexOfFirst { it.accent }) }
 	}
 
 	private fun folderRows(): List<LibraryRow> {
@@ -568,8 +569,5 @@ class LibraryController(
 	companion object {
 		private const val EVENT_SOURCE = EventSource.LIBRARY
 		private const val NO_CHAPTER = -1
-
-		// The current row lands a third of the way down the list.
-		private const val CURRENT_ROW_OFFSET_DIVIDER = 3
 	}
 }

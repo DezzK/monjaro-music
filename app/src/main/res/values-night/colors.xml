@@ -19,4 +19,7 @@
 	<color name="dangerSoft">#24FF7A6E</color>
 	<color name="dangerText">#FF8A80</color>
 	<color name="ripple">#33E0E0E0</color>
+	<!-- The radio's frequency tile, primary at 10%, and the button on the announcement banner -->
+	<color name="radioTile">#1A4DA3FF</color>
+	<color name="announcementButton">#29000000</color>
 </resources>

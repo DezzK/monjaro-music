@@ -57,6 +57,11 @@ object State {
 		get() = sharedPreferences.getFloat(Key.PLAYBACK_SPEED, Settings.SPEED_DEFAULT)
 		set(value) = sharedPreferences.put(Key.PLAYBACK_SPEED, value)
 
+	/** The window shows the radio rather than the music; it opens that way again next time. */
+	var radioShown: Boolean
+		get() = sharedPreferences.getBoolean(Key.RADIO_SHOWN, false)
+		set(value) = sharedPreferences.put(Key.RADIO_SHOWN, value)
+
 	// current track state props
 	// because getting the metadata is expensive, they're obtained once and stored here
 	object Track {
@@ -122,6 +127,7 @@ object State {
 		const val SEEK = "Seek"
 		const val SEEK_JUMP = "SeekJump"
 		const val PLAYBACK_SPEED = "PlaybackSpeed"
+		const val RADIO_SHOWN = "RadioShown"
 
 		const val REPEAT = "Repeat"
 		const val SHUFFLE = "Shuffle"

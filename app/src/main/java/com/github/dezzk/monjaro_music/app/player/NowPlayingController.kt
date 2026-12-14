@@ -1,7 +1,6 @@
 package com.github.dezzk.monjaro_music.app.player
 
 import android.content.Context
-import android.media.AudioManager
 import android.view.View
 import android.widget.SeekBar
 import androidx.core.content.ContextCompat
@@ -23,7 +22,7 @@ import com.github.dezzk.monjaro_music.data.files.indexAt
 import com.github.dezzk.monjaro_music.databinding.NowPlayingCardBinding
 
 /**
- * The now playing card: cover, titles, seek bar, transport, volume and what plays next.
+ * The now playing card: cover, titles, seek bar, transport, volume ([VolumeControl]) and what plays next.
  * With chapters the seek bar covers the current chapter and a thin bar under it shows the whole book.
  */
 class NowPlayingController(
@@ -38,23 +37,15 @@ class NowPlayingController(
 	}
 
 	private val context: Context = binding.root.context
-	private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+	private val volume = VolumeControl(binding.volumeRow)
 
 	private var playing = State.isPlaying
 	private var draggingSeek = false
-	private var draggingVolume = false
 
 	// The part of the track the seek bar covers: the current chapter, or the whole track.
 	private var rangeStart = 0L
 	private var rangeEnd = 0L
 	private var chapterIndex = NO_CHAPTER
-
-	private val volumePoll = object : Runnable {
-		override fun run() {
-			renderVolume()
-			Moirai.MAIN.postDelayed(this, VOLUME_POLL_MILLIS)
-		}
-	}
 
 	fun initialize() {
 		EventBus.subscribe(this)
@@ -111,26 +102,8 @@ class NowPlayingController(
 			renderUpNext()
 		}
 
-		binding.volume.min = audioManager.getStreamMinVolume(VOLUME_STREAM)
-		binding.volume.max = audioManager.getStreamMaxVolume(VOLUME_STREAM)
-		binding.volume.setOnSeekBarChangeListener(object : OnSeekBarChangeListener {
-			override fun onStartTrackingTouch(p0: SeekBar?) {
-				draggingVolume = true
-			}
-
-			override fun onProgressChanged(p0: SeekBar?, p1: Int, p2: Boolean) {
-				if (!p2) return
-				audioManager.setStreamVolume(VOLUME_STREAM, p1, 0)
-				binding.volumeValue.text = p1.toString()
-			}
-
-			override fun onStopTrackingTouch(p0: SeekBar?) {
-				draggingVolume = false
-			}
-		})
-
+		volume.initialize()
 		renderTrack()
-		renderVolume()
 	}
 
 	fun release() {
@@ -138,15 +111,9 @@ class NowPlayingController(
 		stopVolumePolling()
 	}
 
-	// The volume can change from the steering wheel or the system bar: follow it while visible.
-	fun startVolumePolling() {
-		Moirai.MAIN.removeCallbacks(volumePoll)
-		Moirai.MAIN.post(volumePoll)
-	}
+	fun startVolumePolling() = volume.startPolling()
 
-	fun stopVolumePolling() {
-		Moirai.MAIN.removeCallbacks(volumePoll)
-	}
+	fun stopVolumePolling() = volume.stopPolling()
 
 	/** Marks the control that opened what the library card shows now. */
 	fun showOpenMode(mode: LibraryMode) {
@@ -246,13 +213,6 @@ class NowPlayingController(
 		}
 	}
 
-	private fun renderVolume() {
-		if (draggingVolume) return
-		val volume = audioManager.getStreamVolume(VOLUME_STREAM)
-		binding.volume.progress = volume
-		binding.volumeValue.text = volume.toString()
-	}
-
 	override fun receive(data: EventBus.EventData) {
 		if (data !is SystemEvent || data.source == EVENT_SOURCE) return
 
@@ -270,8 +230,6 @@ class NowPlayingController(
 
 	companion object {
 		private const val EVENT_SOURCE = EventSource.CONTROLS
-		private const val VOLUME_STREAM = AudioManager.STREAM_MUSIC
-		private const val VOLUME_POLL_MILLIS = 500L
 		private const val NO_CHAPTER = -1
 		private const val OPAQUE = 255
 		private const val TRANSPARENT = 0

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A line of text under the radio's favorites. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+	style="@style/Text.Caption"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:paddingStart="16dp"
+	android:paddingTop="16dp"
+	android:paddingEnd="16dp" />

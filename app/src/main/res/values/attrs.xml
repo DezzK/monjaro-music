@@ -18,4 +18,8 @@
 	<attr name="playerTransportPlayPadding" format="dimension" />
 	<attr name="playerVolumeIcon" format="dimension" />
 	<attr name="playerVolumeValueWidth" format="dimension" />
+	<!-- The radio card shares the player's sizes and adds these. -->
+	<attr name="radioFrequencySize" format="dimension" />
+	<attr name="radioStepTextSize" format="dimension" />
+	<attr name="radioCaptionSize" format="dimension" />
 </resources>

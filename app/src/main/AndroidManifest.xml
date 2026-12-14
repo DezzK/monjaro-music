@@ -18,6 +18,12 @@
     <!-- The About panel downloads the tip QR code from the project's page. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- The head unit's multimedia app runs the radio; from Android 11 on its service is only
+         visible to apps that name it. -->
+    <queries>
+        <package android:name="com.ecarx.multimedia" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

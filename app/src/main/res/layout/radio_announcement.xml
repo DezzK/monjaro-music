@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A traffic or news announcement on the air, over the station list. Its button sits below the
+     shade's swipe zone. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:accessibilityLiveRegion="assertive"
+	android:background="@drawable/bg_announcement"
+	android:elevation="8dp"
+	android:gravity="center_vertical"
+	android:orientation="horizontal"
+	android:paddingStart="28dp"
+	android:paddingTop="24dp"
+	android:paddingEnd="24dp"
+	android:paddingBottom="24dp">
+
+	<ImageView
+		android:layout_width="@dimen/announcementIcon"
+		android:layout_height="@dimen/announcementIcon"
+		android:importantForAccessibility="no"
+		android:src="@drawable/ic_alert"
+		app:tint="@color/onPrimary" />
+
+	<LinearLayout
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="22dp"
+		android:layout_weight="1"
+		android:orientation="vertical">
+
+		<TextView
+			android:id="@+id/announcementTitle"
+			style="@style/Text.Medium"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:ellipsize="end"
+			android:maxLines="1"
+			android:textColor="@color/onPrimary"
+			android:textSize="@dimen/textBody"
+			tools:text="Дорожная информация · GOROD 24" />
+
+		<TextView
+			android:id="@+id/announcementText"
+			style="@style/Text"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="6dp"
+			android:ellipsize="end"
+			android:lineSpacingMultiplier="1.3"
+			android:maxLines="3"
+			android:textColor="@color/onPrimary"
+			android:textSize="@dimen/textArtist"
+			tools:text="Затруднено движение на Северном шоссе у 12-го километра" />
+	</LinearLayout>
+
+	<TextView
+		android:id="@+id/hideAnnouncement"
+		style="@style/Pill"
+		android:layout_height="@dimen/announcementButtonHeight"
+		android:layout_marginStart="22dp"
+		android:background="@drawable/bg_announcement_button"
+		android:paddingStart="24dp"
+		android:paddingEnd="24dp"
+		android:text="@string/radioHideAnnouncement"
+		android:textColor="@color/onPrimary"
+		android:textSize="@dimen/textBody" />
+</LinearLayout>

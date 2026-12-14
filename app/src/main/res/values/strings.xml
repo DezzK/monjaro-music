@@ -71,6 +71,56 @@
 		<item quantity="other">Could not delete %d files</item>
 	</plurals>
 
+	<!-- Radio -->
+	<string name="radioTitle">Radio</string>
+	<string name="radioMusic">Music</string>
+	<string name="radioFavorites">Favorites</string>
+	<string name="radioAllStations">All stations</string>
+	<string name="radioAllStationsShort">All</string>
+	<string name="radioRefresh">Refresh list</string>
+	<string name="radioStop">Stop</string>
+	<string name="radioOpenNative">Open the car\'s radio</string>
+	<string name="radioSearching">Looking for stations…</string>
+	<string name="radioRefreshing">Updating the station list…</string>
+	<string name="radioScanProgress">%1$s %2$s · %3$d found</string>
+	<plurals name="radioStationCount">
+		<item quantity="one">%d station</item>
+		<item quantity="other">%d stations</item>
+	</plurals>
+	<string name="radioNoName">No name</string>
+	<string name="radioNoRds">no RDS data</string>
+	<string name="radioFavoritesNote">Favorites are shared with the car\'s radio and hold up to %1$d stations</string>
+	<string name="radioFavoritesFull">Favorites hold up to %1$d stations</string>
+	<string name="radioFavoritesEmpty">No favorites yet. Star a station under All stations</string>
+	<string name="radioStationsEmpty">No stations found. Refresh the list</string>
+	<string name="radioNoStationsYet">No stations yet</string>
+	<string name="radioNoStationsYetHint">The list appears once the radio answers</string>
+	<string name="radioSeeking">Looking for a station…</string>
+	<string name="radioSeekingUp">Looking for the next station up the band</string>
+	<string name="radioSeekingDown">Looking for the next station down the band</string>
+	<string name="radioSeekingAny">Looking for the next station</string>
+	<string name="radioScanning">Looking for stations</string>
+	<string name="radioScanningText">Going through the whole %1$s band, %2$d found</string>
+	<string name="radioNoSignal">No signal</string>
+	<string name="radioNoSignalText">No station comes in here, try a search</string>
+	<string name="radioAmNoRds">AM carries no station names or radio text</string>
+	<string name="radioConnecting">Connecting to the radio…</string>
+	<string name="radioOff">The radio is off</string>
+	<string name="radioOffText">Press play to turn on FM</string>
+	<string name="radioUnavailable">Radio unavailable</string>
+	<string name="radioUnavailableText">The system radio service does not answer</string>
+	<string name="radioUnavailableNote">Music from the library plays as usual</string>
+	<string name="radioRetry">Retry</string>
+	<string name="radioAddFavorite">Add to favorites</string>
+	<string name="radioInFavorites">In favorites</string>
+	<string name="radioHideAnnouncement">Hide</string>
+	<string name="radioUnitMhz">MHz</string>
+	<string name="radioUnitKhz">kHz</string>
+	<string name="radioFrequency" translatable="false">%1$s %2$s</string>
+	<string name="radioStepDown" translatable="false">−%1$s</string>
+	<string name="radioStepUp" translatable="false">+%1$s</string>
+	<string name="radioBlankFrequency" translatable="false">--</string>
+
 	<!-- Settings -->
 	<string name="settingsTitle">Settings</string>
 	<string name="settingsPlayback">Playback</string>
@@ -148,4 +198,13 @@
 	<string name="cdFaster">Faster</string>
 	<string name="cdLess">Less</string>
 	<string name="cdMore">More</string>
+	<string name="cdStepDown">Down by %1$s %2$s</string>
+	<string name="cdStepUp">Up by %1$s %2$s</string>
+	<string name="cdPreviousStation">Previous station</string>
+	<string name="cdNextStation">Next station</string>
+	<string name="cdStationList">Station list</string>
+	<string name="cdOpenRadio">Open the radio</string>
+	<string name="cdAddFavorite">Add to favorites</string>
+	<string name="cdRemoveFavorite">Remove from favorites</string>
+	<string name="cdBand">Band</string>
 </resources>

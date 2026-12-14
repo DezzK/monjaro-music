@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small label on the radio card; the code tints it per label. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+	<solid android:color="#FFFFFFFF" />
+	<corners android:radius="100dp" />
+</shape>

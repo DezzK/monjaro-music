@@ -24,16 +24,19 @@ import com.github.dezzk.monjaro_music.app.library.LibraryMode
 import com.github.dezzk.monjaro_music.app.player.MiniPlayer
 import com.github.dezzk.monjaro_music.app.player.NowPlayingController
 import com.github.dezzk.monjaro_music.app.player.PlaybackManager
+import com.github.dezzk.monjaro_music.app.radio.RadioScreen
 import com.github.dezzk.monjaro_music.core.evt.EventBus
 import com.github.dezzk.monjaro_music.data.EventSource
 import com.github.dezzk.monjaro_music.data.EventType
 import com.github.dezzk.monjaro_music.data.State
 import com.github.dezzk.monjaro_music.data.SystemEvent
 import com.github.dezzk.monjaro_music.databinding.MainFragmentBinding
+import com.github.dezzk.monjaro_music.radio.Radio
 
 /**
  * Two cards side by side, what plays and the library, sized to the window: see [WindowLayout].
- * In the narrow part of a split they take turns.
+ * In the narrow part of a split they take turns. In their place the window can show the radio,
+ * see [ScreenSwitcher] and [RadioScreen].
  */
 class MainFragment : Fragment() {
 
@@ -44,6 +47,8 @@ class MainFragment : Fragment() {
 	private var library: LibraryController? = null
 	private var cards: CardSwitcher? = null
 	private var miniPlayer: MiniPlayer? = null
+	private var screens: ScreenSwitcher? = null
+	private var radio: RadioScreen? = null
 
 	private lateinit var permissionRequest: ActivityResultLauncher<Array<String>>
 	private lateinit var manageStorageRequest: ActivityResultLauncher<Intent>
@@ -57,7 +62,8 @@ class MainFragment : Fragment() {
 
 		requireActivity().onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
 			override fun handleOnBackPressed() {
-				if (cards?.onBack() != true) requireActivity().moveTaskToBack(true)
+				val handled = if (screens?.radioShown == true) radio?.onBack() else cards?.onBack()
+				if (handled != true) requireActivity().moveTaskToBack(true)
 			}
 		})
 	}
@@ -66,13 +72,14 @@ class MainFragment : Fragment() {
 		_binding = MainFragmentBinding.inflate(inflater, container, false)
 		applyPassengerInset()
 		binding.permission.grantPermission.setOnClickListener { requestStoragePermission() }
-		initialize(libraryOpen = savedInstanceState?.getBoolean(KEY_LIBRARY_OPEN) == true)
+		initialize(savedInstanceState)
 		return binding.root
 	}
 
 	override fun onSaveInstanceState(outState: Bundle) {
 		super.onSaveInstanceState(outState)
 		outState.putBoolean(KEY_LIBRARY_OPEN, cards?.keepsLibraryOpen == true)
+		radio?.saveState(outState)
 	}
 
 	override fun onStart() {
@@ -83,21 +90,26 @@ class MainFragment : Fragment() {
 	override fun onResume() {
 		super.onResume()
 		nowPlaying?.startVolumePolling()
+		radio?.startVolumePolling()
 	}
 
 	override fun onPause() {
 		super.onPause()
 		nowPlaying?.stopVolumePolling()
+		radio?.stopVolumePolling()
 	}
 
 	override fun onDestroyView() {
 		nowPlaying?.release()
 		library?.release()
 		miniPlayer?.release()
+		radio?.release()
 		nowPlaying = null
 		library = null
 		cards = null
 		miniPlayer = null
+		screens = null
+		radio = null
 		_binding = null
 		super.onDestroyView()
 	}
@@ -128,7 +140,8 @@ class MainFragment : Fragment() {
 		}
 	}
 
-	private fun initialize(libraryOpen: Boolean = false) {
+	/** [saved] is the state the screen kept over a recreation, as at every day/night switch. */
+	private fun initialize(saved: Bundle? = null) {
 		val view = _binding ?: return
 		if (!hasStoragePermission()) {
 			view.permission.root.visibility = View.VISIBLE
@@ -138,6 +151,8 @@ class MainFragment : Fragment() {
 		if (library != null) return
 
 		val layout = WindowLayout.of(resources.configuration)
+		val radioAvailable = Radio.isInstalled(requireContext())
+		val screenSwitcher = ScreenSwitcher(view.musicScreen, view.radioScreen, radioAvailable)
 		val deleteDialog = DeleteDialog(view.deleteDialog)
 		val libraryController = LibraryController(view.library, deleteDialog, layout.compactLibrary, object : LibraryController.Host {
 			override fun onModeChanged(mode: LibraryMode) {
@@ -150,6 +165,10 @@ class MainFragment : Fragment() {
 			override fun showPlayer() {
 				cards?.showPlayer()
 			}
+
+			override val radioAvailable = radioAvailable
+
+			override fun openRadio() = screenSwitcher.showRadio()
 		})
 		val cardSwitcher = CardSwitcher(layout, view.nowPlaying.root, view.nowPlaying.openLibrary, view.library.root, libraryController)
 		val nowPlayingController = NowPlayingController(view.nowPlaying, object : NowPlayingController.Navigator {
@@ -160,12 +179,19 @@ class MainFragment : Fragment() {
 		library = libraryController
 		nowPlaying = nowPlayingController
 		cards = cardSwitcher
+		screens = screenSwitcher
+		if (radioAvailable) radio = RadioScreen(view, layout) { screenSwitcher.showMusic() }
 		if (layout.oneCard) miniPlayer = MiniPlayer(view.library.miniPlayer) { cardSwitcher.showPlayer() }
 		nowPlayingController.initialize()
 		libraryController.initialize()
-		cardSwitcher.initialize(libraryOpen)
+		cardSwitcher.initialize(libraryOpen = saved?.getBoolean(KEY_LIBRARY_OPEN) == true)
 		miniPlayer?.initialize()
-		if (isResumed) nowPlayingController.startVolumePolling()
+		radio?.initialize(saved)
+		screenSwitcher.initialize()
+		if (isResumed) {
+			nowPlayingController.startVolumePolling()
+			radio?.startVolumePolling()
+		}
 
 		ContextCompat.startForegroundService(requireActivity(), Intent(requireActivity(), PlaybackManager::class.java))
 

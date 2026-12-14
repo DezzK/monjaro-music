@@ -66,6 +66,31 @@
 	<dimen name="miniCoverRadius">10dp</dimen>
 	<dimen name="miniProgressHeight">4dp</dimen>
 
+	<!-- Radio card. It takes the player's sizes; the tile stands where the cover does. -->
+	<!-- The tuning scale, top to bottom: favorite dots, ticks standing on one line, labels. -->
+	<dimen name="tuningScaleHeight">72dp</dimen>
+	<dimen name="tuningScaleDot">8dp</dimen>
+	<dimen name="tuningScaleTicksBottom">44dp</dimen>
+	<dimen name="tuningScaleMinorTick">12dp</dimen>
+	<dimen name="tuningScaleMajorTick">24dp</dimen>
+	<dimen name="tuningScaleTickWidth">2dp</dimen>
+	<dimen name="tuningScalePointerTop">12dp</dimen>
+	<dimen name="tuningScalePointerWidth">4dp</dimen>
+	<dimen name="tuningScalePointerHeight">40dp</dimen>
+	<dimen name="tuningScaleSweepTop">14dp</dimen>
+	<dimen name="tuningScaleSweepHeight">36dp</dimen>
+	<dimen name="tuningScaleSweepRadius">6dp</dimen>
+	<dimen name="tuningScaleLabelCenter">62dp</dimen>
+	<dimen name="radioTagHeight">32dp</dimen>
+	<dimen name="radioFavoriteHeight">48dp</dimen>
+	<dimen name="segmentSmallHeight">44dp</dimen>
+	<dimen name="radioActionHeight">72dp</dimen>
+	<dimen name="announcementRadius">16dp</dimen>
+	<dimen name="announcementInset">16dp</dimen>
+	<dimen name="announcementIcon">48dp</dimen>
+	<dimen name="announcementButtonHeight">56dp</dimen>
+	<dimen name="stationFrequencyWidth">96dp</dimen>
+
 	<!-- Library card -->
 	<dimen name="libraryPaddingHorizontal">28dp</dimen>
 	<dimen name="libraryPaddingVertical">24dp</dimen>
@@ -131,4 +156,8 @@
 	<dimen name="textBody">20sp</dimen>
 	<dimen name="textCaption">18sp</dimen>
 	<dimen name="textSmall">16sp</dimen>
+	<dimen name="textRadioFrequency">64sp</dimen>
+	<dimen name="textRadioFrequencyCompact">52sp</dimen>
+	<dimen name="textRadioMiniFrequency">20sp</dimen>
+	<dimen name="textRadioMiniBand">12sp</dimen>
 </resources>

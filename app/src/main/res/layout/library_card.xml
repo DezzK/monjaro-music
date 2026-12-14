@@ -93,6 +93,18 @@
 				android:text="@string/aboutTitle"
 				android:visibility="gone" />
 
+			<!-- Tinted with the accent: it switches the whole window to the radio. -->
+			<TextView
+				android:id="@+id/openRadio"
+				style="@style/Pill"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:background="@drawable/bg_pill_soft_selectable"
+				android:drawableStart="@drawable/ic_radio"
+				android:drawableTint="@color/text_on_soft_selectable"
+				android:text="@string/radioTitle"
+				android:textColor="@color/text_on_soft_selectable"
+				android:visibility="gone" />
+
 			<ImageButton
 				android:id="@+id/search"
 				style="@style/RoundButton"

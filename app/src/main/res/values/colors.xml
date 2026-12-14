@@ -20,6 +20,9 @@
 	<color name="dangerText">#B3261E</color>
 	<color name="ripple">#33202530</color>
 	<color name="scrim">#80000000</color>
+	<!-- The radio's frequency tile, primary at 9%, and the button on the announcement banner -->
+	<color name="radioTile">#170070C0</color>
+	<color name="announcementButton">#33FFFFFF</color>
 
 	<!-- The cover placeholder looks the same day and night. -->
 	<color name="coverPlaceholderBackground">#23314A</color>

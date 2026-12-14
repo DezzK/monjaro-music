@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The narrow split's mini player under the station list: the station, pause and the next
+     station. Tapping the station opens the radio card. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="@dimen/miniPlayerHeight"
+	android:background="@drawable/bg_mini_player"
+	android:gravity="center_vertical"
+	android:orientation="horizontal"
+	android:paddingEnd="@dimen/spaceMedium">
+
+	<LinearLayout
+		android:id="@+id/miniOpen"
+		android:layout_width="0dp"
+		android:layout_height="match_parent"
+		android:layout_weight="1"
+		android:background="@drawable/bg_footer"
+		android:clickable="true"
+		android:contentDescription="@string/cdOpenRadio"
+		android:focusable="true"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingStart="@dimen/spaceMedium">
+
+		<LinearLayout
+			android:layout_width="@dimen/miniCoverSize"
+			android:layout_height="@dimen/miniCoverSize"
+			android:background="@drawable/bg_mini_radio_tile"
+			android:gravity="center"
+			android:importantForAccessibility="noHideDescendants"
+			android:orientation="vertical">
+
+			<TextView
+				android:id="@+id/miniBand"
+				style="@style/Text"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:letterSpacing="0.1"
+				android:textColor="@color/primary"
+				android:textSize="@dimen/textRadioMiniBand"
+				android:textStyle="bold"
+				tools:text="FM" />
+
+			<TextView
+				android:id="@+id/miniFrequency"
+				style="@style/Text.Medium"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="2dp"
+				android:fontFeatureSettings="tnum"
+				android:textSize="@dimen/textRadioMiniFrequency"
+				tools:text="101.8" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="14dp"
+			android:layout_weight="1"
+			android:orientation="vertical">
+
+			<TextView
+				android:id="@+id/miniTitle"
+				style="@style/Text.Medium"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:ellipsize="end"
+				android:maxLines="1"
+				android:textSize="@dimen/textArtist"
+				tools:text="VOLNA FM" />
+
+			<TextView
+				android:id="@+id/miniSubtitle"
+				style="@style/Text.Caption"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/spaceXSmall"
+				android:ellipsize="end"
+				android:maxLines="1"
+				tools:text="Сейчас в эфире: Northern Lights" />
+		</LinearLayout>
+	</LinearLayout>
+
+	<ImageButton
+		android:id="@+id/miniPlayPause"
+		android:layout_width="@dimen/roundButton"
+		android:layout_height="@dimen/roundButton"
+		android:layout_marginStart="@dimen/spaceMedium"
+		android:background="@drawable/bg_round_primary"
+		android:contentDescription="@string/cdPlay"
+		android:padding="@dimen/roundButtonPadding"
+		android:scaleType="fitCenter"
+		android:src="@drawable/ic_play"
+		app:tint="@color/onPrimary" />
+
+	<ImageButton
+		android:id="@+id/miniNext"
+		android:layout_width="@dimen/roundButton"
+		android:layout_height="@dimen/roundButton"
+		android:layout_marginStart="@dimen/spaceXSmall"
+		android:background="@drawable/bg_round_ripple"
+		android:contentDescription="@string/cdNextStation"
+		android:padding="@dimen/roundButtonPadding"
+		android:scaleType="fitCenter"
+		android:src="@drawable/ic_seek_next"
+		app:tint="@color/textPrimary" />
+</LinearLayout>

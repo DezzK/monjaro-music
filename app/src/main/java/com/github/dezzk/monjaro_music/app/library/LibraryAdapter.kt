@@ -1,17 +1,17 @@
 package com.github.dezzk.monjaro_music.app.library
 
 import android.graphics.Typeface
-import android.graphics.drawable.AnimatedVectorDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.github.dezzk.monjaro_music.R
+import com.github.dezzk.monjaro_music.app.MEDIUM_TYPEFACE
+import com.github.dezzk.monjaro_music.app.runEqualizer
 import com.github.dezzk.monjaro_music.app.library.LibraryRow.Leading
 import com.github.dezzk.monjaro_music.app.library.LibraryRow.Trailing
 import com.github.dezzk.monjaro_music.databinding.ListRowBinding
@@ -65,7 +65,7 @@ class LibraryAdapter(
 			}
 			b.leadingIcon.imageTintList = icon.tint?.let { ContextCompat.getColorStateList(context, it) }
 		}
-		animateEqualizer(b.leadingIcon, row.leading == Leading.PLAYING && playbackRunning)
+		b.leadingIcon.runEqualizer(row.leading == Leading.PLAYING && playbackRunning)
 
 		b.rowTitle.text = row.title
 		b.rowTitle.setTextColor(color(when {
@@ -73,7 +73,7 @@ class LibraryAdapter(
 			row.muted -> R.color.textSecondary
 			else -> R.color.textPrimary
 		}))
-		b.rowTitle.typeface = if (row.accent) MEDIUM else Typeface.DEFAULT
+		b.rowTitle.typeface = if (row.accent) MEDIUM_TYPEFACE else Typeface.DEFAULT
 
 		b.rowSubtitle.text = row.subtitle
 		b.rowSubtitle.visibility = if (row.subtitle.isEmpty()) View.GONE else View.VISIBLE
@@ -89,24 +89,12 @@ class LibraryAdapter(
 	}
 
 	override fun onViewRecycled(holder: RowHolder) {
-		animateEqualizer(holder.binding.leadingIcon, false)
-	}
-
-	private fun animateEqualizer(view: ImageView, run: Boolean) {
-		val equalizer = view.drawable as? AnimatedVectorDrawable ?: return
-		if (run == equalizer.isRunning) return
-		if (run) equalizer.start()
-		else {
-			equalizer.stop()
-			equalizer.reset() // back to the still picture
-		}
+		holder.binding.leadingIcon.runEqualizer(false)
 	}
 
 	private class Icon(val drawable: Int, val size: Int, val tint: Int?)
 
 	companion object {
-		private val MEDIUM: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-
 		private val ICONS = mapOf(
 			Leading.FOLDER to Icon(R.drawable.ic_folder, R.dimen.rowIconFolder, R.color.textSecondary),
 			Leading.NOTE to Icon(R.drawable.ic_note, R.dimen.rowIconNote, R.color.textSecondary),

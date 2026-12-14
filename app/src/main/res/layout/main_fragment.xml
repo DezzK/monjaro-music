@@ -4,29 +4,75 @@
 	android:layout_height="match_parent"
 	android:background="@color/windowBackground">
 
-	<!-- The right padding grows on the passenger screen, where the system panel covers the edge. -->
-	<LinearLayout
+	<!-- The right padding grows on the passenger screen, where the system panel covers the edge.
+	     It holds the music screen or the radio screen, two cards each. -->
+	<FrameLayout
 		android:id="@+id/windowContent"
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
-		android:baselineAligned="false"
-		android:orientation="horizontal"
 		android:padding="@dimen/windowPadding">
 
-		<include
-			android:id="@+id/nowPlaying"
-			layout="@layout/now_playing_card"
-			android:layout_width="?attr/playerCardWidth"
-			android:layout_height="match_parent" />
-
-		<include
-			android:id="@+id/library"
-			layout="@layout/library_card"
-			android:layout_width="0dp"
+		<LinearLayout
+			android:id="@+id/musicScreen"
+			android:layout_width="match_parent"
 			android:layout_height="match_parent"
-			android:layout_marginStart="@dimen/cardGap"
-			android:layout_weight="1" />
-	</LinearLayout>
+			android:baselineAligned="false"
+			android:orientation="horizontal">
+
+			<include
+				android:id="@+id/nowPlaying"
+				layout="@layout/now_playing_card"
+				android:layout_width="?attr/playerCardWidth"
+				android:layout_height="match_parent" />
+
+			<include
+				android:id="@+id/library"
+				layout="@layout/library_card"
+				android:layout_width="0dp"
+				android:layout_height="match_parent"
+				android:layout_marginStart="@dimen/cardGap"
+				android:layout_weight="1" />
+		</LinearLayout>
+
+		<FrameLayout
+			android:id="@+id/radioScreen"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:visibility="gone">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:baselineAligned="false"
+				android:orientation="horizontal">
+
+				<include
+					android:id="@+id/radioCard"
+					layout="@layout/radio_card"
+					android:layout_width="?attr/playerCardWidth"
+					android:layout_height="match_parent" />
+
+				<include
+					android:id="@+id/stations"
+					layout="@layout/stations_card"
+					android:layout_width="0dp"
+					android:layout_height="match_parent"
+					android:layout_marginStart="@dimen/cardGap"
+					android:layout_weight="1" />
+			</LinearLayout>
+
+			<!-- Over the station list; the radio screen sets its start margin to the card beside it. -->
+			<include
+				android:id="@+id/announcement"
+				layout="@layout/radio_announcement"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="@dimen/announcementInset"
+				android:layout_marginTop="@dimen/announcementInset"
+				android:layout_marginEnd="@dimen/announcementInset"
+				android:visibility="gone" />
+		</FrameLayout>
+	</FrameLayout>
 
 	<include
 		android:id="@+id/deleteDialog"
