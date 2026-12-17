@@ -5,8 +5,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.media.AudioManager
 import android.os.IBinder
 import android.util.Log
+import com.github.dezzk.monjaro_music.app.player.AudioFocusHandler
 import com.github.dezzk.monjaro_music.core.Moirai
 
 /**
@@ -31,6 +33,7 @@ object Radio {
 	private var context: Context? = null
 	private var bound = false
 	private var playWhenConnected = false
+	private var checkingPlay = false
 
 	// Written on the main thread, read on the binder thread.
 	@Volatile private var service: RadioServiceProxy? = null
@@ -61,18 +64,23 @@ object Radio {
 
 	// Commands
 
-	/** Plays what the tuner is on; with nothing tuned yet, switches to FM, which plays too. */
+	/**
+	 * Plays what the tuner is on; with nothing tuned yet, switches to FM, which plays too. If the
+	 * service has not reported a start a second later, nudges the audio focus and asks once more.
+	 */
 	fun play() {
 		if (state.connection != RadioState.Connection.CONNECTED) {
 			playWhenConnected = true
 			return
 		}
-		val tuned = state.tuned != null
-		command { if (tuned) play() else switchToFm() }
+		sendPlay()
+		cancelPlayRetry()
+		Moirai.MAIN.postDelayed(confirmPlay, PLAY_CONFIRM_MILLIS)
 	}
 
 	fun pause() {
 		playWhenConnected = false
+		cancelPlayRetry()
 		command { pause() }
 	}
 
@@ -194,6 +202,74 @@ object Radio {
 		if (state.refreshing) update(state.copy(refreshing = false))
 	}
 
+	// Playing
+
+	private fun sendPlay() {
+		val tuned = state.tuned != null
+		command { if (tuned) play() else switchToFm() }
+	}
+
+	private fun cancelPlayRetry() {
+		Moirai.MAIN.removeCallbacks(confirmPlay)
+		Moirai.MAIN.removeCallbacks(playAgain)
+	}
+
+	private val confirmPlay = Runnable {
+		if (!state.stopped) return@Runnable
+		if (nudgeAudioFocus()) Moirai.MAIN.postDelayed(playAgain, NUDGE_SETTLE_MILLIS)
+	}
+
+	private val playAgain = Runnable {
+		if (state.stopped) sendPlay()
+	}
+
+	/**
+	 * Takes the audio focus the way the player does and gives it straight back. After a phone call
+	 * the service can stay sure that it lost the focus for a while and turn every play down; losing
+	 * the focus for good clears that. Not while the audio mode is a call's: the radio must not cut
+	 * into one.
+	 */
+	private fun nudgeAudioFocus(): Boolean {
+		val context = context ?: return false
+		val audio = context.getSystemService(AudioManager::class.java)
+		if (audio.mode != AudioManager.MODE_NORMAL) return false
+		val focus = AudioFocusHandler(AudioManager.OnAudioFocusChangeListener { }, context)
+		val granted = focus.request() == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+		focus.abandon()
+		Log.i(TAG, "The radio did not start; nudged the audio focus, granted: $granted")
+		return granted
+	}
+
+	/**
+	 * While the radio plays, asks the service now and then whether it still does: a phone call can
+	 * silence it without a report. See [RadioState.withPlayingAnswer].
+	 */
+	private fun checkPlayingLater() {
+		if (checkingPlay || state.connection != RadioState.Connection.CONNECTED || !state.playing) return
+		checkingPlay = true
+		Moirai.MAIN.postDelayed(playCheck, PLAY_CHECK_MILLIS)
+	}
+
+	private val playCheck = Runnable {
+		checkingPlay = false
+		val proxy = service ?: return@Runnable
+		if (!state.playing) return@Runnable
+		val askedAt = state.playReports
+		Moirai.BG.post {
+			val playing = try {
+				proxy.isPlaying()
+			} catch (e: Exception) {
+				Log.w(TAG, "The radio service failed to say whether it plays", e)
+				true // no answer: the reports stand
+			}
+			Moirai.MAIN.post {
+				if (service !== proxy) return@post // connected again since
+				val next = state.withPlayingAnswer(playing, askedAt)
+				if (next !== state) update(next) else checkPlayingLater()
+			}
+		}
+	}
+
 	private val connection = object : ServiceConnection {
 		override fun onServiceConnected(name: ComponentName?, binder: IBinder) {
 			Moirai.MAIN.removeCallbacks(connectTimeout)
@@ -260,6 +336,7 @@ object Radio {
 
 	private fun update(next: RadioState) {
 		state = next
+		checkPlayingLater()
 		listeners.toList().forEach { it.onRadioChanged(next) }
 	}
 
@@ -267,8 +344,8 @@ object Radio {
 		override fun onStationListChanged(stations: List<RadioStation>) = onMain { update(state.withStations(stations)) }
 		override fun onFavoritesChanged(favorites: List<RadioStation>) = onMain { update(state.copy(favorites = favorites)) }
 		override fun onStationChanged(station: RadioStation) = onMain { update(state.withStation(station)) }
-		override fun onPlay() = onMain { update(state.copy(playing = true)) }
-		override fun onPause() = onMain { update(state.copy(playing = false)) }
+		override fun onPlay() = onMain { update(state.withPlaying(true)) }
+		override fun onPause() = onMain { update(state.withPlaying(false)) }
 		override fun onAnnouncementShown(text: String) = onMain { update(state.copy(announcement = text)) }
 		override fun onAnnouncementClosed() = onMain { update(state.copy(announcement = null)) }
 		override fun onScanChanged(scanning: Boolean) = onMain { update(state.copy(scanning = scanning)) }
@@ -288,6 +365,12 @@ object Radio {
 	private const val START_AM = "radio_am"
 
 	private const val CONNECT_TIMEOUT_MILLIS = 5_000L
+	// The service reports a start within a few hundred milliseconds of a play that works.
+	private const val PLAY_CONFIRM_MILLIS = 1_000L
+	// The service hears that it lost the focus a moment after the nudge.
+	private const val NUDGE_SETTLE_MILLIS = 500L
+	// Often enough that a radio a call silenced shows as stopped before the call is over.
+	private const val PLAY_CHECK_MILLIS = 2_000L
 	// The head unit's own radio screen waits as long for a refreshed list.
 	private const val REFRESH_TIMEOUT_MILLIS = 10_000L
 }

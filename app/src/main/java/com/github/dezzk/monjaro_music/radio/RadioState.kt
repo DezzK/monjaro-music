@@ -5,7 +5,10 @@ data class RadioState(
 	val connection: Connection = Connection.IDLE,
 	/** What the tuner is on, or null before the service has said. */
 	val station: RadioStation? = null,
+	/** The service's last word on whether it plays: a report, or the answer when asked. */
 	val playing: Boolean = false,
+	/** How many play and pause reports the service has sent, to tell when an answer is older than one. */
+	val playReports: Int = 0,
 	/** The service's own scan, which stops on each station for a few seconds. */
 	val scanning: Boolean = false,
 	/** The app asked for a fresh station list and waits for it. */
@@ -42,6 +45,9 @@ data class RadioState(
 
 	fun isFavorite(station: RadioStation): Boolean = favorites.any { it.sameAs(station) }
 
+	/** The service is there and does not play: a play/pause press means "play". */
+	val stopped: Boolean get() = connection == Connection.CONNECTED && !playing
+
 	/** A fresh station list can be asked for: the service is there and the last refresh has ended. */
 	val canRefresh: Boolean get() = connection == Connection.CONNECTED && !refreshing
 
@@ -58,6 +64,17 @@ data class RadioState(
 		seekFrom = if (next.seeking) seekFrom ?: station?.frequency ?: next.frequency else null,
 		seekUp = if (seeking && !next.seeking) null else seekUp,
 	)
+
+	/** The service reported that the radio started or stopped. */
+	fun withPlaying(next: Boolean): RadioState = copy(playing = next, playReports = playReports + 1)
+
+	/**
+	 * The service answered whether it plays, asked when it had sent [askedAt] reports. The service
+	 * reports a start every time, but a phone call can silence the radio without a report. So only
+	 * a "no" counts, and only when no report came while the question was on its way.
+	 */
+	fun withPlayingAnswer(playing: Boolean, askedAt: Int): RadioState =
+		if (playing || askedAt != playReports) this else copy(playing = false)
 
 	/** A new station list ends the refresh the app asked for. */
 	fun withStations(next: List<RadioStation>): RadioState = copy(stations = next, refreshing = false)

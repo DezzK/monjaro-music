@@ -84,6 +84,40 @@ class RadioStateTest {
 		assertTrue(full.favoritesFull)
 	}
 
+	@Test
+	fun aCallThatSilencesTheRadioShowsUpInTheAnswer() {
+		val playing = RadioState(connection = RadioState.Connection.CONNECTED).withPlaying(true)
+
+		val answered = playing.withPlayingAnswer(false, askedAt = playing.playReports)
+
+		assertFalse(answered.playing)
+		assertTrue(answered.stopped)
+	}
+
+	@Test
+	fun anAnswerOlderThanAReportIsDropped() {
+		val playing = RadioState().withPlaying(true)
+		val askedAt = playing.playReports
+		// The radio stopped and started again while the question was on its way.
+		val restarted = playing.withPlaying(false).withPlaying(true)
+
+		assertTrue(restarted.withPlayingAnswer(false, askedAt).playing)
+	}
+
+	@Test
+	fun onlyAReportStartsTheRadio() {
+		val stopped = RadioState().withPlaying(false)
+
+		assertFalse(stopped.withPlayingAnswer(true, askedAt = stopped.playReports).playing)
+	}
+
+	@Test
+	fun theRadioCountsAsStoppedOnlyWithTheServiceThere() {
+		assertFalse(RadioState(connection = RadioState.Connection.CONNECTING).stopped)
+		assertFalse(RadioState(connection = RadioState.Connection.CONNECTED, playing = true).stopped)
+		assertTrue(RadioState(connection = RadioState.Connection.CONNECTED).stopped)
+	}
+
 	private companion object {
 		// The tuner's "on" state, as the service reports a station that plays.
 		const val WORK_STATE_PLAYING = 2
