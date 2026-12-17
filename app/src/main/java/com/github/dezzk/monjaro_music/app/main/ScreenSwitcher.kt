@@ -4,6 +4,7 @@ import android.view.View
 import com.github.dezzk.monjaro_music.core.evt.EventBus
 import com.github.dezzk.monjaro_music.data.EventSource
 import com.github.dezzk.monjaro_music.data.EventType
+import com.github.dezzk.monjaro_music.data.MediaKeys
 import com.github.dezzk.monjaro_music.data.State
 import com.github.dezzk.monjaro_music.data.SystemEvent
 import com.github.dezzk.monjaro_music.radio.Radio
@@ -11,7 +12,8 @@ import com.github.dezzk.monjaro_music.radio.Radio
 /**
  * Which screen the window shows: the music (the player and the library) or the radio. The sound
  * follows the screen. Opening the radio turns it on, and the head unit's audio focus pauses the
- * music; leaving a playing radio pauses it and plays the music, if there is a track.
+ * music; leaving a playing radio pauses it and plays the music, if there is a track. The steering
+ * wheel's keys follow it too: back on the music they are the player's, see [MediaKeys].
  */
 class ScreenSwitcher(
 	private val music: View,
@@ -32,6 +34,7 @@ class ScreenSwitcher(
 	fun showMusic() {
 		val radioWasPlaying = Radio.state.playing
 		show(radio = false)
+		State.mediaKeys.claim()
 		if (!radioWasPlaying) return
 		Radio.pause()
 		if (State.Track.isSet) EventBus.send(SystemEvent(EventSource.FRAGMENT, EventType.PLAY))

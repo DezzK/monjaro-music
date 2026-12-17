@@ -1,6 +1,7 @@
 package com.github.dezzk.monjaro_music.app.player
 
 import android.content.Context
+import android.content.Intent
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
@@ -39,6 +40,14 @@ class MediaSessionManager(context: Context): MediaSessionCompat.Callback(), Even
 	fun release() {
 		mediaSession.isActive = false
 		mediaSession.release()
+	}
+
+	// The steering wheel's keys reach the session even while the radio plays; the multimedia app
+	// answers them then, so the session lets them go. Only key presses pass here: a media
+	// controller's play, pause and skip go straight to the callbacks below and always count.
+	override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
+		if (!State.mediaKeys.ours) return true
+		return super.onMediaButtonEvent(mediaButtonEvent)
 	}
 
 	// media button callbacks

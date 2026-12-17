@@ -141,7 +141,7 @@ object Radio {
 	/** Opens the head unit's own radio screen on the current band. */
 	fun openNativeRadio(context: Context) {
 		val intent = Intent().apply {
-			component = ComponentName(PACKAGE, LAUNCHER_ACTIVITY)
+			component = ComponentName(MultimediaApp.PACKAGE, LAUNCHER_ACTIVITY)
 			addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 			putExtra(EXTRA_START_APP, if (state.band == RadioBand.AM) START_AM else START_FM)
 		}
@@ -154,7 +154,7 @@ object Radio {
 
 	// Connection
 
-	private fun serviceIntent() = Intent().setComponent(ComponentName(PACKAGE, SERVICE))
+	private fun serviceIntent() = Intent().setComponent(ComponentName(MultimediaApp.PACKAGE, SERVICE))
 
 	private fun bind() {
 		val context = context ?: return
@@ -280,7 +280,6 @@ object Radio {
 
 	private const val TAG = "Radio"
 
-	private const val PACKAGE = "com.ecarx.multimedia"
 	private const val SERVICE = "com.tethys.radio.service.RadioAppService"
 	private const val LAUNCHER_ACTIVITY = "com.tethys.media.WelcomeActivity"
 	// The multimedia app's launcher picks its screen by this extra; the key is spelled as it spells it.

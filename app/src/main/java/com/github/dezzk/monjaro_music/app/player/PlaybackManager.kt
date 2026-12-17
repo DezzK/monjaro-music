@@ -27,6 +27,7 @@ import com.github.dezzk.monjaro_music.data.State
 import com.github.dezzk.monjaro_music.data.SystemEvent
 import com.github.dezzk.monjaro_music.data.files.nextAfter
 import com.github.dezzk.monjaro_music.data.files.previousFor
+import com.github.dezzk.monjaro_music.radio.Radio
 import java.util.Timer
 import java.util.TimerTask
 
@@ -54,6 +55,10 @@ class PlaybackManager :
 		}
 	}
 	private val noisyIntentFilter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+
+	// The radio has no media session, so the player hears the steering wheel even while the radio
+	// plays; its start hands the keys over to the multimedia app that runs it.
+	private val radioWatcher = Radio.Listener { State.mediaKeys.onRadioPlaying(it.playing) }
 
 	private var timer: Timer? = null // a timer to update the seek
 	private var foregrounded = false
@@ -90,6 +95,10 @@ class PlaybackManager :
 		}
 
 		audioFocusHandler = AudioFocusHandler(this, this) // audio focus loss
+		if (Radio.isInstalled(this)) {
+			Radio.connect(this)
+			Radio.addListener(radioWatcher)
+		}
 		sessionManager = MediaSessionManager(applicationContext)
 		notificationManager = MediaNotificationManager(applicationContext, sessionManager.token)
 
@@ -108,6 +117,7 @@ class PlaybackManager :
 
 		unregisterReceiverSafe(noisyReceiver)
 		EventBus.unsubscribe(this)
+		Radio.removeListener(radioWatcher)
 	}
 
 	override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -185,6 +195,7 @@ class PlaybackManager :
 		}
 
 		registerReceiver(noisyReceiver, noisyIntentFilter) // headphone removal
+		State.mediaKeys.claim()
 
 		State.isPlaying = true
 		player.playPause(true)
@@ -197,6 +208,7 @@ class PlaybackManager :
 			if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
 
 			registerReceiver(noisyReceiver, noisyIntentFilter) // headphone removal
+			State.mediaKeys.claim()
 
 		} else {
 			audioFocusHandler.abandon()
@@ -292,8 +304,9 @@ class PlaybackManager :
 		sendBroadcast(intent)
 	}
 
-	// pause playback on audio focus loss
+	// pause playback on audio focus loss; another app that takes the sound for good takes the keys too
 	override fun onAudioFocusChange(focusChange: Int) {
+		if (focusChange == AudioManager.AUDIOFOCUS_LOSS) State.mediaKeys.handOver()
 		if (focusChange != AudioManager.AUDIOFOCUS_GAIN) pauseFromSystem()
 	}
 

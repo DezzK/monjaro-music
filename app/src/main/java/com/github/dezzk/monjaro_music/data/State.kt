@@ -8,6 +8,7 @@ import com.github.dezzk.monjaro_music.core.ext.put
 import com.github.dezzk.monjaro_music.data.files.Chapter
 import com.github.dezzk.monjaro_music.data.files.ExplorerFile
 import com.github.dezzk.monjaro_music.data.files.FileMetadata
+import com.github.dezzk.monjaro_music.radio.MultimediaApp
 import java.io.File
 
 /**
@@ -30,6 +31,7 @@ object State {
 		FileMetadata.initialize(context)
 		queue = PlayQueue(sharedPreferences)
 		queue.setTrack(Track.path) // the queue is saved without its position: find the saved track in it
+		mediaKeys = MediaKeys(sharedPreferences) { MultimediaApp.releaseMediaKeys(applicationContext) }
 		Track.update()
 	}
 
@@ -118,6 +120,9 @@ object State {
 
 	lateinit var queue: PlayQueue
 
+	/** Who answers the steering wheel's media keys: the player or the head unit's multimedia app. */
+	lateinit var mediaKeys: MediaKeys
+
 	// the shared preferences keys
 	internal object Key {
 		const val DIRECTORY = "CurrentDirectory"
@@ -128,6 +133,7 @@ object State {
 		const val SEEK_JUMP = "SeekJump"
 		const val PLAYBACK_SPEED = "PlaybackSpeed"
 		const val RADIO_SHOWN = "RadioShown"
+		const val MEDIA_KEYS_OURS = "MediaKeysOurs"
 
 		const val REPEAT = "Repeat"
 		const val SHUFFLE = "Shuffle"
