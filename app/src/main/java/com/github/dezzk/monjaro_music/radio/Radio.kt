@@ -234,7 +234,7 @@ object Radio {
 		val audio = context.getSystemService(AudioManager::class.java)
 		if (audio.mode != AudioManager.MODE_NORMAL) return false
 		val focus = AudioFocusHandler(AudioManager.OnAudioFocusChangeListener { }, context)
-		val granted = focus.request() == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+		val granted = focus.request()
 		focus.abandon()
 		Log.i(TAG, "The radio did not start; nudged the audio focus, granted: $granted")
 		return granted

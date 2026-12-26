@@ -14,6 +14,7 @@ What it does:
 - Long-press tracks to select them, then play them, add them to the queue or delete the files.
 - Reads chapters from MP3 (ID3 `CHAP`), M4B and M4A (Nero `chpl` or a QuickTime chapter track) and Ogg, Opus and FLAC (`CHAPTERxxx` tags) without extra libraries. With chapters the seek bar covers the current chapter, and "previous" and "next" move between chapters.
 - Shows the cover stored in the file, or a `cover.jpg` or `folder.jpg` next to it, and passes it to the system media widget.
+- Pauses for a phone call, or when another app borrows the sound for a while, and goes on with the track afterwards.
 - Follows the car's day and night mode.
 
 The settings open an About panel with the author, the source code and a QR code for tips. The same page is published at [dezzk.github.io/monjaro-music](https://dezzk.github.io/monjaro-music/) from the `docs` folder. The repository holds only a placeholder for the code: the Pages workflow writes the real one from the `DONATION_QR_BASE64` secret, and the app downloads it from the page and keeps the last copy for when there is no internet.

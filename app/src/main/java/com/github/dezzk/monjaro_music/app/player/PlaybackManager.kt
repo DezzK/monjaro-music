@@ -49,7 +49,7 @@ class PlaybackManager :
 	// headphone removal receiver
 	private val noisyReceiver = object : BroadcastReceiver() {
 		override fun onReceive(context: Context?, intent: Intent?) {
-			if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) pauseFromSystem()
+			if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) pauseUnasked()
 		}
 	}
 	private val noisyIntentFilter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
@@ -191,8 +191,7 @@ class PlaybackManager :
 		if (path == null) return
 
 		// Ask for focus before touching the player, so a refusal leaves the current track as it was.
-		val focusResult = audioFocusHandler.request()
-		if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+		if (!takeFocus()) return
 
 		val prepared = setTrack(path, updatePlaylist)
 		State.Track.seek = 0 // a new track starts from the top, even one that won't play
@@ -202,13 +201,7 @@ class PlaybackManager :
 			return
 		}
 
-		registerReceiver(noisyReceiver, noisyIntentFilter) // headphone removal
-		State.mediaKeys.claim()
-
-		State.isPlaying = true
-		player.playPause(true)
-		sendAudioEffectControl(true)
-		sendSeekUpdates()
+		setPlaying(true)
 	}
 	private fun playPause(play: Boolean) {
 		if (play) {
@@ -217,14 +210,20 @@ class PlaybackManager :
 				stopAfterError()
 				return
 			}
-			val focusResult = audioFocusHandler.request()
-			if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
-
-			registerReceiver(noisyReceiver, noisyIntentFilter) // headphone removal
-			State.mediaKeys.claim()
+			if (!takeFocus()) return
 
 		} else {
 			audioFocusHandler.abandon()
+		}
+		setPlaying(play)
+	}
+
+	// Starts or pauses the player and leaves the audio focus as it is.
+	private fun setPlaying(play: Boolean) {
+		if (play) {
+			registerReceiver(noisyReceiver, noisyIntentFilter) // headphone removal
+			State.mediaKeys.claim()
+		} else {
 			unregisterReceiverSafe(noisyReceiver)
 		}
 
@@ -232,6 +231,14 @@ class PlaybackManager :
 		player.playPause(play)
 		sendAudioEffectControl(play)
 		sendSeekUpdates(play)
+	}
+
+	// The screens show the music as playing as soon as "play" is pressed. When a phone call does not
+	// let it start, they are told it is still paused.
+	private fun takeFocus(): Boolean {
+		val granted = audioFocusHandler.request()
+		if (!granted && !player.isPlayingSafe) sendPauseLater()
+		return granted
 	}
 
 	private fun updatePlaybackSpeed(speed: Float = 1F) {
@@ -308,16 +315,27 @@ class PlaybackManager :
 		sendBroadcast(intent)
 	}
 
-	// pause playback on audio focus loss; another app that takes the sound for good takes the keys too
+	// A phone call borrows the sound: the music pauses and goes on after it. Another app that takes
+	// the sound for good takes the keys too.
 	override fun onAudioFocusChange(focusChange: Int) {
 		if (focusChange == AudioManager.AUDIOFOCUS_LOSS) State.mediaKeys.handOver()
-		if (focusChange != AudioManager.AUDIOFOCUS_GAIN) pauseFromSystem()
+		when (audioFocusHandler.responseTo(focusChange, player.isPlayingSafe)) {
+			FocusResponse.PAUSE -> {
+				setPlaying(false)
+				EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
+			}
+			FocusResponse.RESUME -> {
+				playPause(true)
+				if (player.isPlayingSafe) EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PLAY))
+			}
+			FocusResponse.NONE -> {}
+		}
 	}
 
-	// Another app took the audio, or the headphones were pulled. Pause the way the pause button
-	// does, so the saved state says "paused" and nothing resumes playback behind the user's back.
-	private fun pauseFromSystem() {
-		if (!player.isPlayingSafe) return
+	// The headphones were pulled, or the sleep timer ran out, maybe during a phone call. Pause the way
+	// the pause button does, so nothing resumes playback behind the user's back.
+	private fun pauseUnasked() {
+		if (!player.isPlayingSafe && !audioFocusHandler.interrupted) return
 		playPause(false)
 		EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
 	}
@@ -331,7 +349,11 @@ class PlaybackManager :
 		sendSeekUpdates(false)
 		audioFocusHandler.abandon()
 		unregisterReceiverSafe(noisyReceiver)
-		// Posted, so everyone hears it after the "play" that failed, which may still be on its way.
+		sendPauseLater()
+	}
+
+	// Posted, so everyone hears it after the "play" that failed, which may still be on its way.
+	private fun sendPauseLater() {
 		Moirai.MAIN.post { EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE)) }
 	}
 
@@ -381,10 +403,7 @@ class PlaybackManager :
 			EventType.PLAY_NEXT -> playNext()
 			EventType.PLAY_SELECTED -> playTrack(State.queue.getTrackByIndex(0), false)
 
-			EventType.SLEEP_TIMER_FINISH -> if (player.isPlayingSafe) {
-				playPause(false)
-				EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
-			}
+			EventType.SLEEP_TIMER_FINISH -> pauseUnasked()
 
 			// The screen asks for the saved track when it opens. Restoring reloads the player, so
 			// leave it alone while it plays (the screen is recreated at every day/night switch).
