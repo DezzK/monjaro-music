@@ -68,7 +68,8 @@ object FileMetadata {
 		getCachedMetadata(file)?.let { return it }
 
 		val metadata = retrieveMetadata(file)
-		cacheMetadata(file, metadata)
+		// Without the storage permission, or with the drive gone, the tags are still to be read one day.
+		if (file.canRead()) cacheMetadata(file, metadata)
 		return metadata
 	}
 }

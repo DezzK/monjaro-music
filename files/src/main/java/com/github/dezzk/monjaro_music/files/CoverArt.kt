@@ -36,8 +36,10 @@ object CoverArt {
 		if (path.isEmpty()) return NONE
 		cache.get(key(path, sizePx))?.let { return it }
 
-		val cover = embedded(path, sizePx) ?: folderImage(File(path), sizePx) ?: NONE
-		cache.put(key(path, sizePx), cover)
+		val track = File(path)
+		val cover = embedded(path, sizePx) ?: folderImage(track, sizePx) ?: NONE
+		// "None" about a file that cannot be read says nothing about its cover.
+		if (track.canRead()) cache.put(key(path, sizePx), cover)
 		return cover
 	}
 

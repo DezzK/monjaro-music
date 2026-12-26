@@ -20,9 +20,11 @@ object FileCache {
 		// if not cached, or directory was modified more recently than the cache
 		if (files == null || f.lastModified() > (lastModifiedCache[path] ?: 0L)) {
 			files = ExplorerFile.listExplorerFiles(path)
-			fileCache[path] = files
-
-			lastModifiedCache[path] = f.lastModified()
+			// Before the storage permission is granted a folder lists as empty.
+			if (f.canRead()) {
+				fileCache[path] = files
+				lastModifiedCache[path] = f.lastModified()
+			}
 		}
 
 		return files
@@ -36,18 +38,6 @@ object FileCache {
 
 	fun getMediaPathsByPath(path: String): List<String> {
 		val parentDir = File(path).parentFile ?: return emptyList()
-		val parentDirPath = parentDir.absolutePath
-
-		var files = fileCache[parentDir.absolutePath]
-
-		// if not cached, or directory was modified more recently than the cache
-		if (files == null || parentDir.lastModified() > (lastModifiedCache[parentDirPath] ?: 0L)) {
-			files = ExplorerFile.listExplorerFiles(parentDirPath)
-			fileCache[parentDirPath] = files
-
-			lastModifiedCache[parentDirPath] = parentDir.lastModified()
-		}
-
-		return files.filter { file -> !file.isDirectory }.map { file -> file.absolutePath }
+		return getExplorerFilesByDirectory(parentDir).filter { file -> !file.isDirectory }.map { file -> file.absolutePath }
 	}
 }
