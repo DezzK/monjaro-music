@@ -34,6 +34,9 @@ abstract class ServiceClient<S : IInterface> internal constructor(
 	/** Requests get through. The state may be a moment behind. */
 	val connected: Boolean get() = service != null
 
+	/** Called when [connected] changes. */
+	var onConnectionChanged: (() -> Unit)? = null
+
 	/** Asks a service that has just connected for its state. */
 	protected abstract fun S.subscribe()
 
@@ -75,6 +78,7 @@ abstract class ServiceClient<S : IInterface> internal constructor(
 		override fun onServiceConnected(name: ComponentName?, binder: IBinder) {
 			service = asInterface(binder)
 			request { subscribe() }
+			onConnectionChanged?.invoke()
 		}
 
 		// Its process died; the system starts it again and connects.
@@ -106,8 +110,10 @@ abstract class ServiceClient<S : IInterface> internal constructor(
 	}
 
 	private fun lose() {
+		val wasConnected = connected
 		service = null
 		onLost()
+		if (wasConnected) onConnectionChanged?.invoke()
 	}
 
 	private companion object {

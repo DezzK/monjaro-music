@@ -13,32 +13,34 @@ import com.github.dezzk.monjaro_music.cards.databinding.MusicScreenBinding
 /**
  * The radio screen: the radio card and the station list side by side, with an announcement banner
  * over the list. In the narrow part of a split they take turns, like the player and the library:
- * the card leads to the list with its button, and the list's mini player leads back.
+ * the card leads to the list with its button, and the list's mini player leads back. In an expanding
+ * layout the same button opens the list beside the card and closes it.
  */
 class RadioScreen(
 	private val binding: MusicScreenBinding,
 	private val layout: WindowLayout,
 	private val radio: RadioTuner,
 	onShowMusic: () -> Unit,
+	private val onStationsShown: () -> Unit,
 ) : RadioTuner.Listener {
 
-	private val card = RadioCardController(binding.radioCard, radio, if (layout.oneCard) ({ showStations(true) }) else null)
+	private val card = RadioCardController(binding.radioCard, radio, if (layout.listOnDemand) ({ showStations(!stationsShown) }) else null)
 	private val stations = StationsController(binding.stations, radio, layout.compactLibrary, onShowMusic)
 	private val miniPlayer = if (layout.oneCard) RadioMiniPlayer(binding.stations.miniPlayer, radio) { showStations(false) } else null
-	private var stationsShown = false
+	var stationsShown = false
+		private set
 
 	fun initialize(saved: Bundle?) {
 		card.initialize()
 		stations.initialize(saved?.getString(KEY_TAB)?.let { StationsController.Tab.valueOf(it) } ?: StationsController.Tab.FAVORITES)
 		miniPlayer?.initialize()
 		binding.announcement.hideAnnouncement.setOnClickListener { radio.cancelAnnouncement() }
-		placeAnnouncement()
 
 		if (layout.oneCard) {
 			binding.radioCard.root.layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT
 			(binding.stations.root.layoutParams as ViewGroup.MarginLayoutParams).marginStart = 0
-			showStations(saved?.getBoolean(KEY_STATIONS_SHOWN) == true)
 		}
+		if (layout.listOnDemand) showStations(saved?.getBoolean(KEY_STATIONS_SHOWN) == true) else placeAnnouncement()
 		radio.addListener(this)
 	}
 
@@ -56,9 +58,9 @@ class RadioScreen(
 
 	fun stopVolumePolling() = card.stopVolumePolling()
 
-	/** Back: from the list to the card in a narrow split; false when there is nowhere to go. */
+	/** Back: closes a list opened on demand; false when there is nowhere to go. */
 	fun onBack(): Boolean {
-		if (!layout.oneCard || !stationsShown) return false
+		if (!layout.listOnDemand || !stationsShown) return false
 		showStations(false)
 		return true
 	}
@@ -70,20 +72,31 @@ class RadioScreen(
 		renderAnnouncement(state)
 	}
 
-	private fun showStations(shown: Boolean) {
+	fun showStations(shown: Boolean) {
 		stationsShown = shown
-		binding.radioCard.root.visibility = if (shown) View.GONE else View.VISIBLE
+		binding.radioCard.root.visibility = if (shown && layout.oneCard) View.GONE else View.VISIBLE
 		binding.stations.root.visibility = if (shown) View.VISIBLE else View.GONE
+		placeAnnouncement()
+		onStationsShown()
 	}
 
-	// The banner covers the list's top; in a narrow split, whichever card shows.
+	// The banner covers the list's top, or the card's while the list is closed; in a narrow split,
+	// whichever card shows.
 	private fun placeAnnouncement() {
 		if (layout.oneCard) return
 		val resources = binding.root.resources
-		val params = binding.announcement.root.layoutParams as ViewGroup.MarginLayoutParams
-		params.marginStart = binding.radioCard.root.layoutParams.width +
-			resources.getDimensionPixelSize(R.dimen.cardGap) +
-			resources.getDimensionPixelSize(R.dimen.announcementInset)
+		val inset = resources.getDimensionPixelSize(R.dimen.announcementInset)
+		val cardWidth = binding.radioCard.root.layoutParams.width
+		val banner = binding.announcement.root
+		val params = banner.layoutParams as ViewGroup.MarginLayoutParams
+		if (binding.stations.root.visibility == View.VISIBLE) {
+			params.width = ViewGroup.LayoutParams.MATCH_PARENT
+			params.marginStart = cardWidth + resources.getDimensionPixelSize(R.dimen.cardGap) + inset
+		} else {
+			params.width = cardWidth - 2 * inset
+			params.marginStart = inset
+		}
+		banner.layoutParams = params
 	}
 
 	private fun renderAnnouncement(state: RadioState) {

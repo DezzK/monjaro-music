@@ -16,6 +16,10 @@ import com.github.dezzk.monjaro_music.cards.radio.RadioScreen
  * there is (see [WindowLayout]). In the narrow part of a split they take turns. In their place the
  * window can show the radio, see [ScreenSwitcher] and [RadioScreen].
  *
+ * In an [expanding][WindowLayout.EXPANDING] layout the player stands alone until its library or the
+ * radio's stations are opened beside it: [onListShown] tells the app around when to make room for the
+ * list and when the room is free again, and [closeList] closes it from outside.
+ *
  * It draws any [player] and [radio]: the app's own, or the ones another app runs. The files it lists
  * itself, so the app around it needs access to them.
  */
@@ -26,6 +30,7 @@ class MusicScreen(
 	/** Null when this head unit has no radio. */
 	radio: RadioTuner?,
 	memory: ScreenMemory,
+	private val onListShown: (Boolean) -> Unit = {},
 ) {
 	private val screens = ScreenSwitcher(binding.musicCards, binding.radioCards, player, radio, memory)
 
@@ -40,12 +45,12 @@ class MusicScreen(
 			override fun panelsCloseToPlayer() = cards.panelsCloseToPlayer()
 			override fun showPlayer() = cards.showPlayer()
 			override val radioAvailable = radio != null
-			override fun openRadio() = screens.showRadio()
+			override fun openRadio() = showRadio()
 		},
 	)
 
 	private val cards: CardSwitcher =
-		CardSwitcher(layout, binding.nowPlaying.root, binding.nowPlaying.openLibrary, binding.library.root, library)
+		CardSwitcher(layout, binding.nowPlaying.root, binding.nowPlaying.openLibrary, binding.library.root, library, ::reportList)
 
 	private val nowPlaying: NowPlayingController = NowPlayingController(binding.nowPlaying, player, object : NowPlayingController.Navigator {
 		override fun openCover() = cards.openFromPlayer { library.openCover() }
@@ -54,7 +59,11 @@ class MusicScreen(
 	})
 
 	private val miniPlayer = if (layout.oneCard) MiniPlayer(binding.library.miniPlayer, player) { cards.showPlayer() } else null
-	private val radioScreen = radio?.let { RadioScreen(binding, layout, it) { screens.showMusic() } }
+	private val radioScreen = radio?.let { RadioScreen(binding, layout, it, ::showMusic, ::reportList) }
+
+	/** A list opened on demand shows, the library or the stations. */
+	private val listShown: Boolean
+		get() = if (screens.radioShown) radioScreen?.stationsShown == true else cards.libraryShown
 
 	/** [saved] is what [saveState] kept over a recreation, as at every day/night switch. */
 	fun initialize(saved: Bundle?) {
@@ -64,11 +73,17 @@ class MusicScreen(
 		miniPlayer?.initialize()
 		radioScreen?.initialize(saved)
 		screens.initialize()
+		reportList()
 	}
 
 	fun saveState(outState: Bundle) {
 		outState.putBoolean(KEY_LIBRARY_OPEN, cards.keepsLibraryOpen)
 		radioScreen?.saveState(outState)
+	}
+
+	/** Closes the list opened on demand, whichever shows. */
+	fun closeList() {
+		if (screens.radioShown) radioScreen?.showStations(false) else cards.showPlayer()
 	}
 
 	/** Steps back one level; false when there is nowhere to go and the app should leave. */
@@ -91,6 +106,22 @@ class MusicScreen(
 		miniPlayer?.release()
 		radioScreen?.release()
 	}
+
+	// The buttons that switch between the music and the radio stand in the lists. Where a list opens
+	// beside the player, it stays open over the switch.
+	private fun showRadio() {
+		if (layout == WindowLayout.EXPANDING) radioScreen?.showStations(true)
+		screens.showRadio()
+		reportList()
+	}
+
+	private fun showMusic() {
+		if (layout == WindowLayout.EXPANDING) cards.showLibrary()
+		screens.showMusic()
+		reportList()
+	}
+
+	private fun reportList() = onListShown(listShown)
 
 	private companion object {
 		const val KEY_LIBRARY_OPEN = "libraryOpen"

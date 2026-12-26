@@ -16,10 +16,19 @@ enum class WindowLayout {
 	WIDE,
 
 	/** The whole screen: both cards at full size. */
-	FULL;
+	FULL,
+
+	/**
+	 * A part of a screen that other things share: the player at full size, and the list beside it
+	 * while it is open. The app around makes the room, see [MusicScreen]; no window's width leads here.
+	 */
+	EXPANDING;
 
 	/** One card at a time. */
 	val oneCard: Boolean get() = this == NARROW
+
+	/** The library and the station list stay closed until they are asked for. */
+	val listOnDemand: Boolean get() = this == NARROW || this == EXPANDING
 
 	/** The sizes of the player and radio cards. The theme the cards are inflated with must have them. */
 	@get:StyleRes
