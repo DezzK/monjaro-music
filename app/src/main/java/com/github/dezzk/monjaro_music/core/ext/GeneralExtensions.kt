@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import java.util.Locale
-import java.util.Timer
 import java.util.concurrent.TimeUnit
 
 
@@ -23,15 +22,6 @@ fun Context.unregisterReceiverSafe(receiver: BroadcastReceiver) {
 
 	} catch (e: Exception) {
 		e.message?.let { Log.e("unregisterReceiverSafe", it) }
-	}
-}
-
-fun Timer?.cancelSafe() {
-	try {
-		this?.cancel()
-
-	} catch (e: Exception) {
-		e.message?.let { Log.e("cancelSafe", it) }
 	}
 }
 

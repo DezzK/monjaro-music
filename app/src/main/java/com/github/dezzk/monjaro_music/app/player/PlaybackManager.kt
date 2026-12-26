@@ -14,8 +14,8 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
+import com.github.dezzk.monjaro_music.core.Moirai
 import com.github.dezzk.monjaro_music.core.evt.EventBus
-import com.github.dezzk.monjaro_music.core.ext.cancelSafe
 import com.github.dezzk.monjaro_music.core.ext.currentPositionSafe
 import com.github.dezzk.monjaro_music.core.ext.isPlayingSafe
 import com.github.dezzk.monjaro_music.core.ext.playPause
@@ -28,8 +28,6 @@ import com.github.dezzk.monjaro_music.data.SystemEvent
 import com.github.dezzk.monjaro_music.data.files.nextAfter
 import com.github.dezzk.monjaro_music.data.files.previousFor
 import com.github.dezzk.monjaro_music.radio.Radio
-import java.util.Timer
-import java.util.TimerTask
 
 
 /**
@@ -60,12 +58,20 @@ class PlaybackManager :
 	// plays; its start hands the keys over to the multimedia app that runs it.
 	private val radioWatcher = Radio.Listener { State.mediaKeys.onRadioPlaying(it.playing) }
 
-	private var timer: Timer? = null // a timer to update the seek
+	// Ticks on the main thread, where all calls to the player are made. Asked for its position from
+	// another thread while it loads the next track, the player reports an error, and the app would
+	// take the track that starts right after for a failed one.
+	private val seekTicker = object : Runnable {
+		override fun run() {
+			sendSingleSeekUpdate()
+			Moirai.MAIN.postDelayed(this, SEEK_UPDATE_PERIOD)
+		}
+	}
 	private var foregrounded = false
 
 	// A player without a prepared file reports an arbitrary number as its position (the native
 	// getter fails and leaves the value unset), so positions are only read while a file is loaded.
-	@Volatile private var sourceLoaded = false
+	private var sourceLoaded = false
 	private val position: Int
 		get() = if (sourceLoaded) player.currentPositionSafe else State.Track.seek
 
@@ -88,7 +94,6 @@ class PlaybackManager :
 			setOnCompletionListener(this@PlaybackManager) // set up MediaPlayer event listeners
 			// Returning true keeps the player from also reporting a completion.
 			setOnErrorListener { _, _, _ ->
-				sourceLoaded = false
 				stopAfterError()
 				true
 			}
@@ -108,12 +113,10 @@ class PlaybackManager :
 	}
 
 	override fun onDestroy() {
+		sendSeekUpdates(false)
 		player.release() // destroy the Player instance
 		sessionManager.release() // and the media session
 		audioFocusHandler.abandon() // ...and the audio focus
-
-		timer.cancelSafe()
-		timer = null
 
 		unregisterReceiverSafe(noisyReceiver)
 		EventBus.unsubscribe(this)
@@ -142,12 +145,7 @@ class PlaybackManager :
 
 	// restores state (from the State object) from a previous session
 	private fun restoreState(isBootstrapping: Boolean = false) {
-		if (!State.Track.exists) return
-
-		// Read before preparing: a reset player reports position 0, and the seek timer may still save it.
-		val seek = State.Track.seek
-		if (!setTrack(State.Track.path, false)) return
-		updateSeek(seek)
+		if (!loadSavedTrack()) return
 		if (isBootstrapping) {
 			EventBus.send(
 				SystemEvent(
@@ -162,6 +160,16 @@ class PlaybackManager :
 				SystemEvent(EventSource.SERVICE, EventType.PLAY)
 			)
 		}
+	}
+
+	/** Loads the saved track where it stopped. False when its file is gone or can't be played. */
+	private fun loadSavedTrack(): Boolean {
+		if (!State.Track.exists) return false
+		if (!setTrack(State.Track.path, false)) return false
+		// The app may have started before the drive with the track was mounted, and knows only its path.
+		if (!State.Track.isSet) sendMetadataUpdate(State.Track.path)
+		updateSeek(State.Track.seek)
+		return true
 	}
 
 	// playback
@@ -204,6 +212,11 @@ class PlaybackManager :
 	}
 	private fun playPause(play: Boolean) {
 		if (play) {
+			// An error empties the player, and at the start the drive may not be there yet.
+			if (!sourceLoaded && !loadSavedTrack()) {
+				stopAfterError()
+				return
+			}
 			val focusResult = audioFocusHandler.request()
 			if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
 
@@ -263,17 +276,8 @@ class PlaybackManager :
 		sendSingleSeekUpdate()
 	}
 	private fun sendSeekUpdates(toggleDispatch: Boolean = true) {
-		timer.cancelSafe()
-
-		if (!toggleDispatch) return
-
-		timer = Timer()
-		timer?.schedule(object : TimerTask() {
-			override fun run() {
-				sendSingleSeekUpdate()
-			}
-
-		}, 0L, SEEK_UPDATE_PERIOD)
+		Moirai.MAIN.removeCallbacks(seekTicker)
+		if (toggleDispatch) Moirai.MAIN.post(seekTicker)
 	}
 
 	private fun fastForward() {
@@ -318,12 +322,17 @@ class PlaybackManager :
 		EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
 	}
 
+	// The player can go on sounding after it reports an error, so it is emptied: what the screens
+	// show as paused is silent. The next play loads the track again.
 	private fun stopAfterError() {
+		sourceLoaded = false
+		player.reset()
 		State.isPlaying = false
 		sendSeekUpdates(false)
 		audioFocusHandler.abandon()
 		unregisterReceiverSafe(noisyReceiver)
-		EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE))
+		// Posted, so everyone hears it after the "play" that failed, which may still be on its way.
+		Moirai.MAIN.post { EventBus.send(SystemEvent(EVENT_SOURCE, EventType.PAUSE)) }
 	}
 
 	// on playback completion

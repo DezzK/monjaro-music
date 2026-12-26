@@ -10,7 +10,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  */
 object EventBus {
 
-	// Copy-on-write: the playback timer sends from its own thread while screens subscribe and leave.
+	// Copy-on-write, so a subscriber can come or go while an event is on its way.
 	private val subscribers = CopyOnWriteArrayList<WeakReference<Subscriber>>()
 
 	fun subscribe(subscriber: Subscriber) {

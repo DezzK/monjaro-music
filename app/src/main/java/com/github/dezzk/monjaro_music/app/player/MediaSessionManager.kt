@@ -28,6 +28,10 @@ class MediaSessionManager(context: Context): MediaSessionCompat.Callback(), Even
 		metadataBuilder = MediaMetadataCompat.Builder()
 		stateBuilder = PlaybackStateCompat.Builder()
 		stateBuilder.setActions(SUPPORTED_ACTIONS) // actions
+		// Until it has a state the session drops play/pause presses, and the first event comes only
+		// once a track is loaded: later than the press when the drive is not mounted yet.
+		stateBuilder.setState(PAUSED, State.Track.seek.toLong(), 0F)
+		setPlaybackState(stateBuilder.build())
 		isActive = true
 
 		setCallback(this@MediaSessionManager)
