@@ -21,6 +21,8 @@ import com.github.dezzk.monjaro_music.cards.formatDuration
 import com.github.dezzk.monjaro_music.cards.library.LibraryRow.Leading
 import com.github.dezzk.monjaro_music.cards.library.LibraryRow.Trailing
 import com.github.dezzk.monjaro_music.cards.showCurrentRow
+import com.github.dezzk.monjaro_music.files.DriveWatcher
+import com.github.dezzk.monjaro_music.files.FileCache
 import java.io.File
 
 /**
@@ -55,6 +57,7 @@ class LibraryController(
 
 	private val context: Context = binding.root.context
 	private val folder = FolderListing()
+	private val drives = DriveWatcher(context) { refreshDrives() }
 	private val selection = TrackSelection()
 	private val info = TrackInfoCache {
 		renderHeader()
@@ -118,12 +121,15 @@ class LibraryController(
 		}
 		settings.initialize()
 		about.initialize()
-		openDirectory(memory.directory)
+		openFolder(memory.directory)
+		render()
+		drives.start()
 		player.addListener(this)
 	}
 
 	fun release() {
 		player.removeListener(this)
+		drives.stop()
 		settings.release()
 		about.release()
 		info.release()
@@ -201,15 +207,32 @@ class LibraryController(
 		host.onModeChanged(newMode)
 	}
 
+	/**
+	 * Lists the drives again. A remembered folder opens as soon as its drive is there: the head unit
+	 * can mount it long after this screen opened. A folder whose drive is gone gives way to the
+	 * internal storage, and stays remembered until the user opens another one.
+	 */
+	fun refreshDrives() {
+		FileCache.clear()
+		val remembered = memory.directory
+		if (remembered.absolutePath == folder.directory.absolutePath) folder.reload() else openFolder(remembered)
+		render()
+	}
+
+	/** The user goes to [dir], and it is remembered. */
 	private fun openDirectory(dir: File) {
 		memory.directory = dir
+		openFolder(dir)
+		hideKeyboard()
+		if (mode != LibraryMode.FOLDER) setMode(LibraryMode.FOLDER) else render()
+	}
+
+	private fun openFolder(dir: File) {
 		folder.open(dir)
 		selection.clear()
 		searchQuery = null
 		binding.searchField.text = null
-		hideKeyboard()
 		scrollToCurrent = true
-		if (mode != LibraryMode.FOLDER) setMode(LibraryMode.FOLDER) else render()
 	}
 
 	// Rendering

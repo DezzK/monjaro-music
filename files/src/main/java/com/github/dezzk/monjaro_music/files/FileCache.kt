@@ -28,6 +28,12 @@ object FileCache {
 		return files
 	}
 
+	/** Another drive may have taken the path of the one listed before. */
+	fun clear() {
+		fileCache.clear()
+		lastModifiedCache.clear()
+	}
+
 	fun getMediaPathsByPath(path: String): List<String> {
 		val parentDir = File(path).parentFile ?: return emptyList()
 		val parentDirPath = parentDir.absolutePath
