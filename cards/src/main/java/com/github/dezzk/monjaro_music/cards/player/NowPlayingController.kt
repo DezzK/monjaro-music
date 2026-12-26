@@ -17,6 +17,9 @@ import com.github.dezzk.monjaro_music.cards.databinding.NowPlayingCardBinding
 import com.github.dezzk.monjaro_music.cards.formatDuration
 import com.github.dezzk.monjaro_music.cards.library.LibraryMode
 import com.github.dezzk.monjaro_music.files.FileCache
+import com.github.dezzk.monjaro_music.files.FileMetadata
+import com.github.dezzk.monjaro_music.files.Moirai
+import java.io.File
 
 /**
  * The now playing card: cover, titles, seek bar, transport, volume ([VolumeControl]) and what plays next.
@@ -46,6 +49,9 @@ class NowPlayingController(
 	private var rangeStart = 0L
 	private var rangeEnd = 0L
 	private var chapterIndex = NO_CHAPTER
+
+	/** The next track whose tags were asked for last. */
+	private var tagsAskedFor: String? = null
 
 	fun initialize() {
 		binding.cover.clipToOutline = true
@@ -207,10 +213,22 @@ class NowPlayingController(
 		}
 
 		val nextPath = shown.queue.next
+		if (nextPath != null && !shown.queue.shuffle) readTags(nextPath)
 		binding.upNextTitle.text = when {
 			shown.queue.shuffle -> context.getString(R.string.upNextShuffle)
 			nextPath == null -> context.getString(R.string.upNextEnd)
 			else -> TrackLabels.quickTitle(nextPath)
+		}
+	}
+
+	/** No list on the screen may have read the next track yet: it stands under its file name until then. */
+	private fun readTags(path: String) {
+		if (path == tagsAskedFor) return
+		tagsAskedFor = path
+		if (FileMetadata.getCachedMetadata(File(path)) != null) return
+		Moirai.BG.post {
+			FileMetadata.getMetadata(File(path))
+			Moirai.MAIN.post { renderUpNext() }
 		}
 	}
 
