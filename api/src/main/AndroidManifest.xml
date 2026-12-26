@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged into every app that uses the clients. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Defined by Monjaro Music and given only to apps signed with its key. -->
+    <uses-permission android:name="${musicPackage}.permission.CONTROL" />
+
+    <!-- From Android 11 on an app sees only the packages it names: the player, and the head unit's
+         multimedia app that runs the radio. -->
+    <queries>
+        <package android:name="${musicPackage}" />
+        <package android:name="com.ecarx.multimedia" />
+    </queries>
+</manifest>

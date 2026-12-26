@@ -18,37 +18,23 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.github.dezzk.monjaro_music.R
-import com.github.dezzk.monjaro_music.app.library.DeleteDialog
-import com.github.dezzk.monjaro_music.app.library.LibraryController
-import com.github.dezzk.monjaro_music.app.library.LibraryMode
-import com.github.dezzk.monjaro_music.app.player.MiniPlayer
-import com.github.dezzk.monjaro_music.app.player.NowPlayingController
-import com.github.dezzk.monjaro_music.app.player.PlaybackManager
-import com.github.dezzk.monjaro_music.app.radio.RadioScreen
-import com.github.dezzk.monjaro_music.core.evt.EventBus
-import com.github.dezzk.monjaro_music.data.EventSource
-import com.github.dezzk.monjaro_music.data.EventType
-import com.github.dezzk.monjaro_music.data.State
-import com.github.dezzk.monjaro_music.data.SystemEvent
+import com.github.dezzk.monjaro_music.api.MultimediaApp
+import com.github.dezzk.monjaro_music.app.MusicApp
+import com.github.dezzk.monjaro_music.app.player.PlaybackService
+import com.github.dezzk.monjaro_music.cards.MusicScreen
+import com.github.dezzk.monjaro_music.cards.WindowLayout
 import com.github.dezzk.monjaro_music.databinding.MainFragmentBinding
-import com.github.dezzk.monjaro_music.radio.Radio
 
 /**
- * Two cards side by side, what plays and the library, sized to the window: see [WindowLayout].
- * In the narrow part of a split they take turns. In their place the window can show the radio,
- * see [ScreenSwitcher] and [RadioScreen].
+ * The app's window: the music screen once the app may read the drives, and the request for that
+ * permission until then.
  */
 class MainFragment : Fragment() {
 
 	private var _binding: MainFragmentBinding? = null
 	private val binding get() = _binding!!
 
-	private var nowPlaying: NowPlayingController? = null
-	private var library: LibraryController? = null
-	private var cards: CardSwitcher? = null
-	private var miniPlayer: MiniPlayer? = null
-	private var screens: ScreenSwitcher? = null
-	private var radio: RadioScreen? = null
+	private var screen: MusicScreen? = null
 
 	private lateinit var permissionRequest: ActivityResultLauncher<Array<String>>
 	private lateinit var manageStorageRequest: ActivityResultLauncher<Intent>
@@ -62,8 +48,7 @@ class MainFragment : Fragment() {
 
 		requireActivity().onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
 			override fun handleOnBackPressed() {
-				val handled = if (screens?.radioShown == true) radio?.onBack() else cards?.onBack()
-				if (handled != true) requireActivity().moveTaskToBack(true)
+				if (screen?.onBack() != true) requireActivity().moveTaskToBack(true)
 			}
 		})
 	}
@@ -78,38 +63,28 @@ class MainFragment : Fragment() {
 
 	override fun onSaveInstanceState(outState: Bundle) {
 		super.onSaveInstanceState(outState)
-		outState.putBoolean(KEY_LIBRARY_OPEN, cards?.keepsLibraryOpen == true)
-		radio?.saveState(outState)
+		screen?.saveState(outState)
 	}
 
 	override fun onStart() {
 		super.onStart()
-		EventBus.send(SystemEvent(EventSource.FRAGMENT, EventType.APP_FOREGROUNDED))
+		// The system may have refused to let the player run in the foreground while no window showed.
+		if (screen != null) PlaybackService.start(requireContext())
 	}
 
 	override fun onResume() {
 		super.onResume()
-		nowPlaying?.startVolumePolling()
-		radio?.startVolumePolling()
+		screen?.startVolumePolling()
 	}
 
 	override fun onPause() {
 		super.onPause()
-		nowPlaying?.stopVolumePolling()
-		radio?.stopVolumePolling()
+		screen?.stopVolumePolling()
 	}
 
 	override fun onDestroyView() {
-		nowPlaying?.release()
-		library?.release()
-		miniPlayer?.release()
-		radio?.release()
-		nowPlaying = null
-		library = null
-		cards = null
-		miniPlayer = null
-		screens = null
-		radio = null
+		screen?.release()
+		screen = null
 		_binding = null
 		super.onDestroyView()
 	}
@@ -120,7 +95,7 @@ class MainFragment : Fragment() {
 		val displayId = requireActivity().windowManager.defaultDisplay.displayId
 		if (displayId == Display.DEFAULT_DISPLAY) return
 
-		val content = binding.windowContent
+		val content = binding.music.windowContent
 		val overlap = resources.getDimensionPixelSize(R.dimen.passengerPanelOverlap)
 		content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight + overlap, content.paddingBottom)
 	}
@@ -148,61 +123,21 @@ class MainFragment : Fragment() {
 			return
 		}
 		view.permission.root.visibility = View.GONE
-		if (library != null) return
+		if (screen != null) return
 
-		val layout = WindowLayout.of(resources.configuration)
-		val radioAvailable = Radio.isInstalled(requireContext())
-		val screenSwitcher = ScreenSwitcher(view.musicScreen, view.radioScreen, radioAvailable)
-		val deleteDialog = DeleteDialog(view.deleteDialog)
-		val libraryController = LibraryController(view.library, deleteDialog, layout.compactLibrary, object : LibraryController.Host {
-			override fun onModeChanged(mode: LibraryMode) {
-				nowPlaying?.showOpenMode(mode)
-				cards?.onLibraryModeChanged(mode)
-			}
+		val app = MusicApp.of(requireContext())
+		// Before the cards are drawn, so they show the music that is about to go on as playing.
+		app.player.restore()
 
-			override fun panelsCloseToPlayer() = cards?.panelsCloseToPlayer() == true
-
-			override fun showPlayer() {
-				cards?.showPlayer()
-			}
-
-			override val radioAvailable = radioAvailable
-
-			override fun openRadio() = screenSwitcher.showRadio()
-		})
-		val cardSwitcher = CardSwitcher(layout, view.nowPlaying.root, view.nowPlaying.openLibrary, view.library.root, libraryController)
-		val nowPlayingController = NowPlayingController(view.nowPlaying, object : NowPlayingController.Navigator {
-			override fun openCover() = cardSwitcher.openFromPlayer { libraryController.openCover() }
-			override fun openChapters() = cardSwitcher.openFromPlayer { libraryController.openChapters() }
-			override fun openQueue() = cardSwitcher.openFromPlayer { libraryController.openQueue() }
-		})
-		library = libraryController
-		nowPlaying = nowPlayingController
-		cards = cardSwitcher
-		screens = screenSwitcher
-		if (radioAvailable) radio = RadioScreen(view, layout) { screenSwitcher.showMusic() }
-		if (layout.oneCard) miniPlayer = MiniPlayer(view.library.miniPlayer) { cardSwitcher.showPlayer() }
-		nowPlayingController.initialize()
-		libraryController.initialize()
-		cardSwitcher.initialize(libraryOpen = saved?.getBoolean(KEY_LIBRARY_OPEN) == true)
-		miniPlayer?.initialize()
-		radio?.initialize(saved)
-		screenSwitcher.initialize()
-		if (isResumed) {
-			nowPlayingController.startVolumePolling()
-			radio?.startVolumePolling()
-		}
-
-		ContextCompat.startForegroundService(requireActivity(), Intent(requireActivity(), PlaybackManager::class.java))
-
-		// The service restores the last track from the saved state when it hears this.
-		if (State.Track.exists) EventBus.send(SystemEvent(EventSource.FRAGMENT, EventType.METADATA_UPDATE))
+		val radio = if (MultimediaApp.hasRadio(app)) app.radio else null
+		val screen = MusicScreen(view.music, WindowLayout.of(resources.configuration), app.player, radio, app.saved)
+		this.screen = screen
+		screen.initialize(saved)
+		if (isResumed) screen.startVolumePolling()
 	}
 
 	companion object {
 		fun newInstance() = MainFragment()
-
-		private const val KEY_LIBRARY_OPEN = "libraryOpen"
 
 		// Before Android 11 deleting tracks needs the write permission as well; from 11 on all-files
 		// access covers both.

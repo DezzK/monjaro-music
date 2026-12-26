@@ -7,7 +7,7 @@
 	android:clickable="true"
 	android:focusable="true">
 
-	<com.github.dezzk.monjaro_music.app.MaxWidthLinearLayout
+	<com.github.dezzk.monjaro_music.cards.MaxWidthLinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_gravity="center"
@@ -53,5 +53,5 @@
 			android:text="@string/permissionButton"
 			android:textColor="@color/onPrimary"
 			android:textSize="@dimen/textArtist" />
-	</com.github.dezzk.monjaro_music.app.MaxWidthLinearLayout>
+	</com.github.dezzk.monjaro_music.cards.MaxWidthLinearLayout>
 </FrameLayout>

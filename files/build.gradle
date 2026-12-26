@@ -1,0 +1,13 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+// The music on the drives: folders, tags, chapters and covers. The player and the cards read it alike.
+android {
+    namespace 'com.github.dezzk.monjaro_music.files'
+}
+
+dependencies {
+    api project(':api')
+
+    testImplementation 'junit:junit:4.13.2'
+}

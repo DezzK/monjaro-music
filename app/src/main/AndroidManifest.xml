@@ -18,16 +18,16 @@
     <!-- The About panel downloads the tip QR code from the project's page. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- The head unit's multimedia app runs the radio; from Android 11 on its service is only
-         visible to apps that name it. -->
-    <queries>
-        <package android:name="com.ecarx.multimedia" />
-    </queries>
+    <!-- Who may drive the player and the radio: apps signed with this app's key. -->
+    <permission
+        android:name="${applicationId}.permission.CONTROL"
+        android:protectionLevel="signature" />
 
     <application
+        android:name=".app.MusicApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/appName"
+        android:label="@string/playerName"
         android:requestLegacyExternalStorage="true"
         android:resizeableActivity="true"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -66,10 +66,28 @@
 
         <!-- Playback Service -->
         <service
-            android:name=".app.player.PlaybackManager"
+            android:name=".app.player.PlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback"
             android:stopWithTask="true" />
+
+        <!-- The player and the radio for other apps, which connect through PlayerClient and RadioClient. -->
+        <service
+            android:name=".app.remote.PlayerApiService"
+            android:exported="true"
+            android:permission="${applicationId}.permission.CONTROL">
+            <intent-filter>
+                <action android:name="com.github.dezzk.monjaro_music.api.PLAYER" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".app.remote.RadioApiService"
+            android:exported="true"
+            android:permission="${applicationId}.permission.CONTROL">
+            <intent-filter>
+                <action android:name="com.github.dezzk.monjaro_music.api.RADIO" />
+            </intent-filter>
+        </service>
 
         <!-- For the life of me I can't know why registering this receiver dynamically doesn't work!!! -->
         <receiver android:name=".app.player.MediaNotificationManager$NotificationActionHandler" />

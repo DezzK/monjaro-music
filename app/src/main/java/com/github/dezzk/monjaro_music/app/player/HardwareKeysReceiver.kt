@@ -7,12 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.KeyEvent
-import com.github.dezzk.monjaro_music.core.evt.EventBus
-import com.github.dezzk.monjaro_music.data.EventSource
-import com.github.dezzk.monjaro_music.data.EventType
-import com.github.dezzk.monjaro_music.data.State
-import com.github.dezzk.monjaro_music.data.SystemEvent
-import com.github.dezzk.monjaro_music.radio.Radio
+import com.github.dezzk.monjaro_music.app.MusicApp
 
 const val MB_EVENT = "android.intent.action.MEDIA_BUTTON"
 
@@ -28,16 +23,13 @@ class HardwareKeysReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         Log.d("HardwareKeysReceiver", "Received event: " + intent?.action)
         if (context == null || intent?.action != MB_EVENT) return
-        // The keys may belong to the radio now; the broadcast can also start a fresh process.
-        State.initialize(context.applicationContext)
         val event = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return
         if (event.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) return
 
-        if (State.mediaKeys.ours) {
-            startIfSilent({ !PlaybackManager.isPlaying }) { EventBus.send(SystemEvent(EventSource.SESSION, EventType.PLAY)) }
-        } else {
-            startIfSilent({ Radio.state.stopped }, Radio::play)
-        }
+        val player = MusicApp.of(context).player
+        val radio = MusicApp.of(context).radio
+        if (player.mediaKeys.ours) startIfSilent({ player.silent }, player::play)
+        else startIfSilent({ radio.state.stopped }, radio::play)
     }
 
     /** Gives the one that should answer the press time to start, then starts it if it is still [silent]. */

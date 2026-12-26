@@ -32,8 +32,16 @@ ext {
 	println "Building version: ${appVersionName} (${appVersionCode})"
 }
 
+// The app's package. A debug build installs next to the released one, so everything another app finds
+// it by carries the suffix too, see api/build.gradle.
+ext {
+	appId = 'dezzk.monjaro_music'
+	debugIdSuffix = '.debug'
+}
+
 buildscript {
 	ext.kotlinVersion = '1.9.20'
+	ext.javaVersion = '21'
 	repositories {
 		google()
 		mavenCentral()
@@ -51,6 +59,27 @@ allprojects {
 	repositories {
 		google()
 		mavenCentral()
+	}
+}
+
+// The same for every module: the head unit runs Android 9.
+subprojects {
+	plugins.withId('com.android.base') {
+		android {
+			compileSdkVersion 36
+			defaultConfig {
+				minSdkVersion 28
+			}
+			compileOptions {
+				sourceCompatibility = rootProject.ext.javaVersion
+				targetCompatibility = rootProject.ext.javaVersion
+			}
+		}
+	}
+	plugins.withId('kotlin-android') {
+		android.kotlinOptions {
+			jvmTarget = rootProject.ext.javaVersion
+		}
 	}
 }
 

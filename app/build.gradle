@@ -5,11 +5,8 @@ apply plugin: 'kotlin-kapt'
 android {
     namespace 'com.github.dezzk.monjaro_music'
 
-    compileSdkVersion 36
-
     defaultConfig {
-        applicationId "dezzk.monjaro_music"
-        minSdkVersion 28
+        applicationId rootProject.ext.appId
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 30
 
@@ -28,14 +25,7 @@ android {
 
     buildFeatures {
         viewBinding true
-    }
-
-    compileOptions {
-        sourceCompatibility = '21'
-        targetCompatibility = '21'
-    }
-    kotlinOptions {
-        jvmTarget = '21'
+        buildConfig true
     }
 
     signingConfigs {
@@ -51,7 +41,7 @@ android {
         debug {
             minifyEnabled false
             debuggable true
-            applicationIdSuffix ".debug"
+            applicationIdSuffix rootProject.ext.debugIdSuffix
         }
         release {
             minifyEnabled false
@@ -65,8 +55,11 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation"org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlinVersion"
 
+    implementation project(':api')
+    implementation project(':files')
+    implementation project(':cards')
+
     implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.media:media:1.7.0'
 
     testImplementation 'junit:junit:4.13.2'

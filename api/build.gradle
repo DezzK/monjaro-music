@@ -1,0 +1,49 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+// What another app needs to show and drive Monjaro Music: what the player and the radio are doing,
+// the commands they take, and the clients that carry both between the apps.
+android {
+    namespace 'com.github.dezzk.monjaro_music.api'
+
+    defaultConfig {
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    buildFeatures {
+        aidl true
+        buildConfig true
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues true
+    }
+
+    buildTypes {
+        debug {
+            musicPackage(it, rootProject.ext.appId + rootProject.ext.debugIdSuffix)
+        }
+        release {
+            musicPackage(it, rootProject.ext.appId)
+        }
+    }
+}
+
+// The package the clients of this build look for: a debug build talks to a debug build.
+def musicPackage(buildType, String name) {
+    buildType.buildConfigField 'String', 'MUSIC_PACKAGE', "\"$name\""
+    buildType.manifestPlaceholders = [musicPackage: name]
+}
+
+// The device tests drive the installed app, so it has to be the one just built.
+tasks.configureEach {
+    if (name == 'connectedDebugAndroidTest') mustRunAfter ':app:installDebug'
+}
+
+dependencies {
+    api 'androidx.annotation:annotation:1.8.1'
+
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

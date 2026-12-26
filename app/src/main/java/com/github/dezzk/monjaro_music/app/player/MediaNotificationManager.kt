@@ -14,14 +14,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.github.dezzk.monjaro_music.R
+import com.github.dezzk.monjaro_music.api.Player
+import com.github.dezzk.monjaro_music.api.PlayerState
+import com.github.dezzk.monjaro_music.api.togglePlay
+import com.github.dezzk.monjaro_music.app.MusicApp
 import com.github.dezzk.monjaro_music.app.main.MainActivity
-import com.github.dezzk.monjaro_music.core.Moirai
-import com.github.dezzk.monjaro_music.core.evt.EventBus
-import com.github.dezzk.monjaro_music.data.EventSource
-import com.github.dezzk.monjaro_music.data.EventType
-import com.github.dezzk.monjaro_music.data.State
-import com.github.dezzk.monjaro_music.data.SystemEvent
-import com.github.dezzk.monjaro_music.data.files.CoverArt
+import com.github.dezzk.monjaro_music.files.CoverArt
+import com.github.dezzk.monjaro_music.files.Moirai
 
 /**
  * Created by muhammad.mohsen on 5/3/2019.
@@ -31,8 +30,12 @@ import com.github.dezzk.monjaro_music.data.files.CoverArt
 
 class MediaNotificationManager(
     private val context: Context,
+    private val player: Player,
     sessionToken: MediaSessionCompat.Token
-) : EventBus.Subscriber {
+) : Player.Listener {
+
+    private var shown: PlayerState? = null
+    private var released = false
 
     // media notification style
     private val style: androidx.media.app.NotificationCompat.MediaStyle by lazy {
@@ -43,8 +46,13 @@ class MediaNotificationManager(
     }
 
     init {
-        EventBus.subscribe(this)
         createChannel()
+        player.addListener(this)
+    }
+
+    fun release() {
+        released = true
+        player.removeListener(this)
     }
 
     // creates the notification, and displays it
@@ -61,20 +69,20 @@ class MediaNotificationManager(
             INTENT_FLAGS
         )
 
-
+        val track = player.state.track
         val notification = NotificationCompat.Builder(context, CHANNEL_ID).apply {
             setContentIntent(contentIntent)
-            setContentTitle(State.Track.title)
+            setContentTitle(track.title)
             setContentText(
-                if (State.Track.artist.isEmpty() || State.Track.album.isEmpty()) {
-                    State.Track.artist + State.Track.album
+                if (track.artist.isEmpty() || track.album.isEmpty()) {
+                    track.artist + track.album
                 } else {
-                    State.Track.artist + " - " + State.Track.album
+                    track.artist + " - " + track.album
                 }
             )
             setSmallIcon(R.drawable.ic_notification)
             // Only what is already decoded: this also runs on the main thread when the service starts.
-            setLargeIcon(CoverArt.cached(State.Track.path, MediaSessionManager.SESSION_COVER_PX)?.bitmap)
+            setLargeIcon(CoverArt.cached(track.path, MediaSessionManager.SESSION_COVER_PX)?.bitmap)
             setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             priority = NotificationCompat.PRIORITY_HIGH // for versions prior to Oreo
 
@@ -105,7 +113,7 @@ class MediaNotificationManager(
 
     // gets the correct play/pause icon based on current state
     private fun getPlayPauseIcon(): Int {
-        return if (PlaybackManager.isPlaying) R.drawable.ic_notification_pause else R.drawable.ic_notification_play
+        return if (player.state.playing) R.drawable.ic_notification_pause else R.drawable.ic_notification_play
     }
 
     // creates a notification channel to play nice with Oreo and above
@@ -123,36 +131,25 @@ class MediaNotificationManager(
         notificationManager.createNotificationChannel(channel)
     }
 
-    override fun receive(data: EventBus.EventData) {
-        if (data !is SystemEvent) return
-        Moirai.MAIN.post { // post-ing here just to delay the notification creation long enough for the playback state to settle (without it, State.isPlaying reported the previous state!)
-            when (data.type) {
-                EventType.PLAY,
-                EventType.PAUSE,
-                EventType.PLAY_ITEM,
-                EventType.PLAY_NEXT,
-                EventType.PLAY_PREVIOUS,
-                EventType.METADATA_UPDATE -> {
-                    Moirai.BG.post {
-                        CoverArt.load(State.Track.path, MediaSessionManager.SESSION_COVER_PX)
-                        createNotification() // simply recreating the notification updates it
-                    }
-                }
-            }
+    override fun onPlayerChanged(state: PlayerState) {
+        val before = shown
+        shown = state
+        if (before == null || (state.track == before.track && state.playing == before.playing)) return
+        Moirai.BG.post {
+            CoverArt.load(state.track.path, MediaSessionManager.SESSION_COVER_PX)
+            Moirai.MAIN.post { if (!released) createNotification() } // simply recreating the notification updates it
         }
     }
 
     // basically the notification action click handler (registered statically in the manifest)
     class NotificationActionHandler : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-
-            val event = when (intent?.getIntExtra(EXTRA, Action.PLAY_PAUSE) ?: Action.PLAY_PAUSE) {
-                Action.NEXT -> EventType.PLAY_NEXT
-                Action.PLAY_PAUSE -> if (PlaybackManager.isPlaying) EventType.PAUSE else EventType.PLAY
-                else -> EventType.PLAY_PREVIOUS
+            val player = MusicApp.of(context ?: return).player
+            when (intent?.getIntExtra(EXTRA, Action.PLAY_PAUSE) ?: Action.PLAY_PAUSE) {
+                Action.NEXT -> player.next()
+                Action.PLAY_PAUSE -> player.togglePlay()
+                else -> player.previous()
             }
-
-            EventBus.send(SystemEvent(EventSource.NOTIFICATION, event))
         }
     }
 

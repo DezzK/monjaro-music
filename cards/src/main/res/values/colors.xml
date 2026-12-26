@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- Day palette, shared with Climate+ and the head unit's system panel. -->
+	<color name="windowBackground">#585C5F</color>
+	<color name="card">#EBF2F8</color>
+	<color name="chip">#DCE6F2</color>
+	<color name="textPrimary">#202530</color>
+	<color name="textSecondary">#5C6178</color>
+	<color name="primary">#0070C0</color>
+	<color name="onPrimary">#FFFFFF</color>
+	<color name="iconInactive">#6E737E</color>
+	<color name="seekTrack">#CDD7E4</color>
+	<color name="divider">#D3DCE8</color>
+	<!-- primary at 12% and 10%: the active toggle and the highlighted list row -->
+	<color name="primarySoft">#1F0070C0</color>
+	<color name="rowHighlight">#1A0070C0</color>
+	<color name="danger">#C5221F</color>
+	<color name="onDanger">#FFFFFF</color>
+	<color name="dangerSoft">#1AC5221F</color>
+	<color name="dangerText">#B3261E</color>
+	<color name="ripple">#33202530</color>
+	<color name="scrim">#80000000</color>
+	<!-- The radio's frequency tile, primary at 9%, and the button on the announcement banner -->
+	<color name="radioTile">#170070C0</color>
+	<color name="announcementButton">#33FFFFFF</color>
+
+	<!-- The cover placeholder looks the same day and night. -->
+	<color name="coverPlaceholderBackground">#23314A</color>
+	<color name="coverPlaceholderDisc">#141A26</color>
+	<color name="coverPlaceholderGroove">#2A3447</color>
+	<color name="coverPlaceholderLabel">#4DA3FF</color>
+
+	<!-- The tip QR code's field, white at night too so phone cameras read it. -->
+	<color name="qrBackground">#FFFFFF</color>
+</resources>

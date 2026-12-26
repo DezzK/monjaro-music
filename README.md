@@ -19,4 +19,30 @@ What it does:
 
 The settings open an About panel with the author, the source code and a QR code for tips. The same page is published at [dezzk.github.io/monjaro-music](https://dezzk.github.io/monjaro-music/) from the `docs` folder. The repository holds only a placeholder for the code: the Pages workflow writes the real one from the `DONATION_QR_BASE64` secret, and the app downloads it from the page and keeps the last copy for when there is no internet.
 
+## How it is built
+
+Four Gradle modules, each depending only on the ones below it:
+
+- `:app` is the program. `MusicPlayer` is the only object that plays music and the only one that knows what plays; `Radio` is the same for the head unit's radio. The window, the notification, the media session and other apps show their state and send them commands. `PlaybackService` keeps the process in the foreground and does not decide anything. `SavedState` is everything kept between launches.
+- `:cards` is the music window without the app around it: `MusicScreen` with the cards, their layouts, colors and texts. It draws any `Player` and `RadioTuner`.
+- `:files` reads the drives: folders, tags, covers, chapters and the cache of what was read.
+- `:api` is what another app needs: the `Player` and `RadioTuner` interfaces with their states, and `PlayerClient` and `RadioClient`, which implement them over a connection to `:app`.
+
+### Showing the player in another app
+
+An app signed with the same key can show the same cards, or draw its own over the same state. The signature permission `dezzk.monjaro_music.permission.CONTROL` keeps everyone else out; the `:api` manifest asks for it. Monjaro Music has to be installed: it plays, the other app shows.
+
+- Create a `PlayerClient`, and a `RadioClient` if `MultimediaApp.hasRadio` says there is a radio. Call `start()` and `stop()` with the window. While there is no connection the state is empty and commands are dropped. Connecting starts no music.
+- Depend on `:cards` and `:files`. `MusicScreen` lists the files itself, so the app needs its own access to storage, and the internet permission for the tip code in About. Call `MusicFiles.initialize` first.
+- The window's theme takes the player's sizes from `WindowLayout.playerSizes`, applied before the layout is inflated. `WindowLayout.of` picks the layout by the width of the window; an app that gives the cards only a part of it calls `forWidth` with the width they get.
+- Pass a `ScreenMemory` that keeps the open folder.
+
+The two apps are updated apart, so methods and report fields are only ever added, at the end. Constants travel by name, and a name the reader does not know is skipped.
+
+A debug build of `:api` talks to the debug build of the app (`dezzk.monjaro_music.debug`), a release build to the released one.
+
+### Tests
+
+`./gradlew testDebugUnitTest` runs on the JVM. `./gradlew :app:installDebug :api:connectedDebugAndroidTest` drives the installed app from another one on a device or an emulator, with silent tracks it makes itself.
+
 Licensed under GPL-3.0, see [LICENSE.md](LICENSE.md).
