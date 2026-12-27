@@ -15,7 +15,7 @@ class MediaKeys(
 	/** Tells the multimedia app to leave the keys alone until one of its sources plays again. */
 	private val releaseFromHeadUnit: () -> Unit,
 ) {
-	private var radioPlaying = false
+	private val radio = PlayingReports()
 
 	val ours: Boolean
 		get() = preferences.getBoolean(SavedState.Key.MEDIA_KEYS_OURS, true)
@@ -30,12 +30,10 @@ class MediaKeys(
 	}
 
 	/**
-	 * The radio's state changed. Only its start hands the keys over: the radio reports a playing
-	 * station many times over, and a report that comes after the player has claimed the keys,
-	 * before the radio hears it lost the sound, must not take them back.
+	 * The radio's state changed. Only its start hands the keys over: a report that comes after the
+	 * player has claimed the keys, before the radio hears it lost the sound, must not take them back.
 	 */
 	fun onRadioPlaying(playing: Boolean) {
-		if (playing && !radioPlaying) handOver()
-		radioPlaying = playing
+		if (radio.isStart(playing)) handOver()
 	}
 }

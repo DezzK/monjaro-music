@@ -32,7 +32,7 @@ class MusicScreen(
 	memory: ScreenMemory,
 	private val onListShown: (Boolean) -> Unit = {},
 ) {
-	private val screens = ScreenSwitcher(binding.musicCards, binding.radioCards, player, radio, memory)
+	private val screens = ScreenSwitcher(binding.musicCards, binding.radioCards, player, radio, ::carryList)
 
 	private val library: LibraryController = LibraryController(
 		binding.library, DeleteDialog(binding.deleteDialog), layout.compactLibrary, player, memory,
@@ -45,7 +45,7 @@ class MusicScreen(
 			override fun panelsCloseToPlayer() = cards.panelsCloseToPlayer()
 			override fun showPlayer() = cards.showPlayer()
 			override val radioAvailable = radio != null
-			override fun openRadio() = showRadio()
+			override fun openRadio() = player.openRadio()
 		},
 	)
 
@@ -59,11 +59,10 @@ class MusicScreen(
 	})
 
 	private val miniPlayer = if (layout.oneCard) MiniPlayer(binding.library.miniPlayer, player) { cards.showPlayer() } else null
-	private val radioScreen = radio?.let { RadioScreen(binding, layout, it, ::showMusic, ::reportList) }
+	private val radioScreen = radio?.let { RadioScreen(binding, layout, it, player::returnFromRadio, ::reportList) }
 
 	/** A list opened on demand shows, the library or the stations. */
-	private val listShown: Boolean
-		get() = if (screens.radioShown) radioScreen?.stationsShown == true else cards.libraryShown
+	private val listShown: Boolean get() = listShown(ofRadio = screens.radioShown)
 
 	/** [saved] is what [saveState] kept over a recreation, as at every day/night switch. */
 	fun initialize(saved: Bundle?) {
@@ -101,24 +100,25 @@ class MusicScreen(
 	}
 
 	fun release() {
+		screens.release()
 		nowPlaying.release()
 		library.release()
 		miniPlayer?.release()
 		radioScreen?.release()
 	}
 
-	// The buttons that switch between the music and the radio stand in the lists. Where a list opens
-	// beside the player, it stays open over the switch.
-	private fun showRadio() {
-		if (layout == WindowLayout.EXPANDING) radioScreen?.showStations(true)
-		screens.showRadio()
-		reportList()
-	}
+	private fun listShown(ofRadio: Boolean): Boolean =
+		if (ofRadio) radioScreen?.stationsShown == true else cards.libraryShown
 
-	private fun showMusic() {
-		if (layout == WindowLayout.EXPANDING) cards.showLibrary()
-		screens.showMusic()
-		reportList()
+	/** Where a list opens beside the player, an open one stays open over a switch: the other screen's takes its place. */
+	private fun carryList() {
+		if (layout != WindowLayout.EXPANDING) return
+		val open = listShown(ofRadio = !screens.radioShown)
+		when {
+			screens.radioShown -> radioScreen?.showStations(open)
+			open -> cards.showLibrary()
+			else -> cards.showPlayer()
+		}
 	}
 
 	private fun reportList() = onListShown(listShown)

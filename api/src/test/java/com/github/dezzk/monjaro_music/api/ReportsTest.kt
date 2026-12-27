@@ -28,7 +28,7 @@ class ReportsTest {
 
 	@Test
 	fun thePlayerArrivesWhole() {
-		val state = PlayerState(track, playing = true, position = 61_000L, queue = queue, speed = 1.25F, skipSeconds = 30, sleepTimer = SleepTimerState(15, 42_000L))
+		val state = PlayerState(track, playing = true, position = 61_000L, queue = queue, speed = 1.25F, skipSeconds = 30, sleepTimer = SleepTimerState(15, 42_000L), radioShown = true)
 
 		assertEquals(state, state.toReport().toState(track, queue))
 		assertNull(state.copy(sleepTimer = null).toReport().toState(track, queue).sleepTimer)

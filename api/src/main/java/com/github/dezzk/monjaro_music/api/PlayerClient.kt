@@ -61,6 +61,7 @@ class PlayerClient(context: Context) : ServiceClient<IPlayerService>(context, AC
 	override fun setSkipSeconds(seconds: Int) = request { setSkipSeconds(seconds) }
 	override fun startSleepTimer(minutes: Int) = request { startSleepTimer(minutes) }
 	override fun cancelSleepTimer() = request { cancelSleepTimer() }
+	override fun openRadio() = request { openRadio() }
 	override fun returnFromRadio() = request { returnFromRadio() }
 
 	companion object {

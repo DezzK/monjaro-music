@@ -72,8 +72,11 @@ interface Player {
 
 	fun cancelSleepTimer()
 
+	/** The screens go over to the radio, and it plays; the head unit's audio focus pauses the music. */
+	fun openRadio()
+
 	/**
-	 * The screen goes from the radio back to the music: the steering wheel's keys are the player's
+	 * The screens go from the radio back to the music: the steering wheel's keys are the player's
 	 * again, and if the radio was playing it stops and the music goes on in its place.
 	 */
 	fun returnFromRadio()

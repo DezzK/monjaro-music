@@ -41,6 +41,9 @@ class MusicPlayer(
 	/** Who answers the steering wheel's media keys: the player or the head unit's multimedia app. */
 	val mediaKeys = MediaKeys(saved.preferences) { MultimediaApp.releaseMediaKeys(context) }
 
+	private val shownSource = ShownSource(saved.preferences)
+	private val hasRadio = MultimediaApp.hasRadio(context)
+
 	private val queue = PlayQueue(saved.preferences)
 	private val audioFocus = AudioFocusHandler(this, context)
 	private val sleepTimer = SleepTimer(onTick = ::publish, onFinish = {
@@ -82,10 +85,6 @@ class MusicPlayer(
 	}
 	private val noisyIntentFilter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
 
-	// The radio has no media session, so the player hears the steering wheel even while the radio
-	// plays; its start hands the keys over to the multimedia app that runs it.
-	private val radioWatcher = RadioTuner.Listener { mediaKeys.onRadioPlaying(it.playing) }
-
 	/** Ready to sound and not sounding: a press of play/pause means "play". */
 	val silent: Boolean
 		get() = media != null && !media.isPlayingSafe
@@ -97,6 +96,16 @@ class MusicPlayer(
 
 	override var state = snapshot()
 		private set
+
+	init {
+		// The radio has no media session, so the player hears the steering wheel even while the radio
+		// plays; its start hands the keys over to the multimedia app that runs it.
+		if (hasRadio) radio.addListener {
+			mediaKeys.onRadioPlaying(it.playing)
+			shownSource.onRadioPlaying(it.playing)
+			publish()
+		}
+	}
 
 	override fun addListener(listener: Player.Listener) {
 		listeners.add(listener)
@@ -115,10 +124,12 @@ class MusicPlayer(
 		speed = saved.speed,
 		skipSeconds = saved.skipSeconds,
 		sleepTimer = sleepTimer.state,
+		radioShown = hasRadio && shownSource.radio,
 	)
 
 	/** Ends every change: saves where the track is and tells everyone what is different. */
 	private fun publish() {
+		shownSource.onMusicPlaying(playing)
 		val next = snapshot()
 		if (next == state) return
 		saved.trackPosition = next.position.toInt()
@@ -158,10 +169,7 @@ class MusicPlayer(
 				true
 			}
 		}
-		if (MultimediaApp.hasRadio(context)) {
-			radio.connect()
-			radio.addListener(radioWatcher)
-		}
+		if (hasRadio) radio.connect()
 
 		// A command that woke the service says itself whether to play; the music does not go on by itself then.
 		val resume = saved.playing && (playing || waiting.isEmpty())
@@ -178,7 +186,6 @@ class MusicPlayer(
 	fun close() {
 		publish() // saves the position while there is one to read
 		Moirai.MAIN.removeCallbacks(ticker)
-		radio.removeListener(radioWatcher)
 		context.unregisterReceiverSafe(noisyReceiver)
 		audioFocus.abandon()
 		media?.release()
@@ -263,12 +270,20 @@ class MusicPlayer(
 
 	override fun cancelSleepTimer() = change { sleepTimer.cancel() }
 
-	override fun returnFromRadio() {
+	override fun openRadio() = change {
+		shownSource.showRadio()
+		radio.connect()
+		radio.play()
+	}
+
+	override fun returnFromRadio() = change {
 		val radioWasPlaying = radio.state.playing
+		shownSource.showMusic()
 		mediaKeys.claim()
-		if (!radioWasPlaying) return
-		radio.pause()
-		if (track.isSet) play()
+		if (radioWasPlaying) {
+			radio.pause()
+			if (track.isSet) play()
+		}
 	}
 
 	// Loading

@@ -2,12 +2,12 @@ package com.github.dezzk.monjaro_music.cards
 
 import android.view.View
 import com.github.dezzk.monjaro_music.api.Player
+import com.github.dezzk.monjaro_music.api.PlayerState
 import com.github.dezzk.monjaro_music.api.RadioTuner
 
 /**
- * Which screen the window shows: the music (the player and the library) or the radio. The sound
- * follows the screen. Opening the radio turns it on, and the head unit's audio focus pauses the
- * music; what happens on the way back is up to the player, see [Player.returnFromRadio].
+ * Which screen the window shows: the music (the player and the library) or the radio. The player says
+ * which, one for all the windows there are, see [PlayerState.radioShown].
  */
 class ScreenSwitcher(
 	private val music: View,
@@ -15,25 +15,26 @@ class ScreenSwitcher(
 	private val player: Player,
 	/** Null when this head unit has no radio: the music screen only. */
 	private val tuner: RadioTuner?,
-	private val memory: ScreenMemory,
-) {
-	val radioShown: Boolean get() = radio.visibility == View.VISIBLE
+	private val onSwitched: () -> Unit,
+) : Player.Listener {
+	var radioShown = false
+		private set
 
-	fun initialize() = show(radio = tuner != null && memory.radioShown)
-
-	fun showRadio() {
-		if (tuner == null) return
-		show(radio = true)
-		tuner.play()
+	fun initialize() {
+		show(player.state.radioShown)
+		player.addListener(this)
 	}
 
-	fun showMusic() {
-		show(radio = false)
-		player.returnFromRadio()
+	fun release() = player.removeListener(this)
+
+	override fun onPlayerChanged(state: PlayerState) {
+		if (state.radioShown == radioShown) return
+		show(state.radioShown)
+		onSwitched()
 	}
 
 	private fun show(radio: Boolean) {
-		memory.radioShown = radio
+		radioShown = radio
 		music.visibility = if (radio) View.GONE else View.VISIBLE
 		this.radio.visibility = if (radio) View.VISIBLE else View.GONE
 		if (radio) tuner?.connect()

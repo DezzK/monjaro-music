@@ -27,4 +27,5 @@ oneway interface IPlayerService {
     void startSleepTimer(int minutes);
     void cancelSleepTimer();
     void returnFromRadio();
+    void openRadio();
 }

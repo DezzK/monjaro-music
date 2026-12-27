@@ -12,6 +12,8 @@ data class PlayerState(
 	val skipSeconds: Int = PlayerSettings.SKIP_SECONDS_DEFAULT,
 	/** Null while the timer is off. */
 	val sleepTimer: SleepTimerState? = null,
+	/** Every music screen shows the radio in place of the music. It changes by [Player.openRadio], [Player.returnFromRadio] and with the sound. */
+	val radioShown: Boolean = false,
 )
 
 data class Track(

@@ -87,5 +87,6 @@ class PlayerApiService : Service(), Player.Listener {
 		override fun startSleepTimer(minutes: Int) = onMain { player.startSleepTimer(minutes) }
 		override fun cancelSleepTimer() = onMain { player.cancelSleepTimer() }
 		override fun returnFromRadio() = onMain { player.returnFromRadio() }
+		override fun openRadio() = onMain { player.openRadio() }
 	}
 }

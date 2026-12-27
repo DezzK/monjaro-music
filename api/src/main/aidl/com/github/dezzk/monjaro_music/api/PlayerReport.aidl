@@ -9,4 +9,5 @@ parcelable PlayerReport {
     /** 0 while the sleep timer is off. */
     int sleepMinutes;
     long sleepMillisLeft;
+    boolean radioShown;
 }

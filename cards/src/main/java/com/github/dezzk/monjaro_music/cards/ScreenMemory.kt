@@ -8,9 +8,6 @@ import java.io.File
 interface ScreenMemory {
 	/** The folder the user opened last, or the internal storage while that folder cannot be reached. */
 	var directory: File
-
-	/** The radio is open in place of the music. */
-	var radioShown: Boolean
 }
 
 /** Keeps it in the app's [preferences]. */
@@ -24,12 +21,7 @@ class StoredScreenMemory(private val preferences: SharedPreferences) : ScreenMem
 		}
 		set(value) = preferences.edit().putString(DIRECTORY, value.absolutePath).apply()
 
-	override var radioShown: Boolean
-		get() = preferences.getBoolean(RADIO_SHOWN, false)
-		set(value) = preferences.edit().putBoolean(RADIO_SHOWN, value).apply()
-
 	private companion object {
 		const val DIRECTORY = "CurrentDirectory"
-		const val RADIO_SHOWN = "RadioShown"
 	}
 }

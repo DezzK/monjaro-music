@@ -45,6 +45,7 @@ fun PlayerState.toReport() = PlayerReport().also {
 	it.skipSeconds = skipSeconds
 	it.sleepMinutes = sleepTimer?.minutes ?: 0
 	it.sleepMillisLeft = sleepTimer?.millisLeft ?: 0L
+	it.radioShown = radioShown
 }
 
 fun PlayerReport.toState(track: Track, queue: PlayQueueState) = PlayerState(
@@ -55,6 +56,7 @@ fun PlayerReport.toState(track: Track, queue: PlayQueueState) = PlayerState(
 	speed = speed,
 	skipSeconds = skipSeconds,
 	sleepTimer = if (sleepMinutes > 0) SleepTimerState(sleepMinutes, sleepMillisLeft) else null,
+	radioShown = radioShown,
 )
 
 fun RadioState.toReport() = RadioReport().also {
