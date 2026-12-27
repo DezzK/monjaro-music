@@ -16,6 +16,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.github.dezzk.monjaro_music.R
 import com.github.dezzk.monjaro_music.api.MultimediaApp
@@ -55,7 +56,7 @@ class MainFragment : Fragment() {
 
 	override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
 		_binding = MainFragmentBinding.inflate(inflater, container, false)
-		applyPassengerInset()
+		fitSystemPanels()
 		binding.permission.grantPermission.setOnClickListener { requestStoragePermission() }
 		initialize(savedInstanceState)
 		return binding.root
@@ -89,15 +90,17 @@ class MainFragment : Fragment() {
 		super.onDestroyView()
 	}
 
-	// On the passenger screen the system panel sits on the right and covers the window's edge.
-	private fun applyPassengerInset() {
+	private fun fitSystemPanels() {
 		@Suppress("DEPRECATION")
 		val displayId = requireActivity().windowManager.defaultDisplay.displayId
-		if (displayId == Display.DEFAULT_DISPLAY) return
-
 		val content = binding.music.windowContent
-		val overlap = resources.getDimensionPixelSize(R.dimen.passengerPanelOverlap)
-		content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight + overlap, content.paddingBottom)
+		if (displayId == Display.DEFAULT_DISPLAY) {
+			// The status bar is above the window there and has enough room under its icons.
+			content.updatePadding(top = 0)
+		} else {
+			// On the passenger screen the system panel sits on the right and covers the window's edge.
+			content.updatePadding(right = content.paddingRight + resources.getDimensionPixelSize(R.dimen.passengerPanelOverlap))
+		}
 	}
 
 	private fun hasStoragePermission(): Boolean =
