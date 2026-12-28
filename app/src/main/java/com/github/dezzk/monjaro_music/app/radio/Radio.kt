@@ -12,6 +12,7 @@ import com.github.dezzk.monjaro_music.api.RadioBand
 import com.github.dezzk.monjaro_music.api.RadioState
 import com.github.dezzk.monjaro_music.api.RadioStation
 import com.github.dezzk.monjaro_music.api.RadioTuner
+import com.github.dezzk.monjaro_music.app.HeadUnit
 import com.github.dezzk.monjaro_music.app.player.AudioFocusHandler
 import com.github.dezzk.monjaro_music.files.Moirai
 
@@ -31,6 +32,14 @@ class Radio(private val context: Context) : RadioTuner {
 	private var bound = false
 	private var playWhenConnected = false
 	private var checkingPlay = false
+
+	/**
+	 * The service's first "yes, it plays" is news only to a process that came up during a drive, while
+	 * the radio may have been playing. Later every start comes as a report. And the multimedia app keeps
+	 * what plays in a file and goes by it after a restart, so a radio that was on when the car was
+	 * stopped says "yes" in silence, until something starts or stops it.
+	 */
+	private var yesCounts = !HeadUnit.justStarted()
 
 	// Written on the main thread, read on the binder thread.
 	@Volatile private var service: RadioServiceProxy? = null
@@ -127,7 +136,7 @@ class Radio(private val context: Context) : RadioTuner {
 	// Connection
 
 	private fun bind() {
-		update(state.copy(connection = RadioState.Connection.CONNECTING))
+		update(state.connecting())
 		bound = try {
 			context.bindService(Intent().setComponent(MultimediaApp.radioService), connection, Context.BIND_AUTO_CREATE)
 		} catch (e: SecurityException) {
@@ -235,13 +244,14 @@ class Radio(private val context: Context) : RadioTuner {
 			Moirai.MAIN.removeCallbacks(connectTimeout)
 			val proxy = RadioServiceProxy(binder)
 			service = proxy
-			Moirai.BG.post { sync(proxy) }
+			val askedAt = state.playReports
+			Moirai.BG.post { sync(proxy, askedAt) }
 		}
 
 		// The service's process died; the system restarts it and connects again.
 		override fun onServiceDisconnected(name: ComponentName?) {
 			service = null
-			update(state.copy(connection = RadioState.Connection.CONNECTING))
+			update(state.connecting())
 			Moirai.MAIN.postDelayed(connectTimeout, CONNECT_TIMEOUT_MILLIS)
 		}
 
@@ -253,7 +263,7 @@ class Radio(private val context: Context) : RadioTuner {
 	 * listener that was registered from another process (it cannot match the binder again), so the
 	 * app registers one listener per connection and never unregisters it.
 	 */
-	private fun sync(proxy: RadioServiceProxy) {
+	private fun sync(proxy: RadioServiceProxy, askedAt: Int) {
 		val snapshot = try {
 			proxy.registerListener(listener)
 			RadioState(
@@ -275,7 +285,9 @@ class Radio(private val context: Context) : RadioTuner {
 				giveUp()
 				return@post
 			}
-			update(snapshot.copy(announcement = state.announcement))
+			val known = snapshot.copy(announcement = state.announcement, playing = state.playing, playReports = state.playReports)
+			update(known.withPlayingAnswer(snapshot.playing, askedAt, yesCounts))
+			yesCounts = false
 			if (playWhenConnected) {
 				playWhenConnected = false
 				play()

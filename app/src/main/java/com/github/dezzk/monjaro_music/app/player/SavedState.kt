@@ -5,7 +5,7 @@ import com.github.dezzk.monjaro_music.api.PlayerSettings
 import com.github.dezzk.monjaro_music.cards.ScreenMemory
 import com.github.dezzk.monjaro_music.cards.StoredScreenMemory
 
-/** What the app keeps between launches. The queue, the media keys and [ShownSource] keep their own part in [preferences]. */
+/** What the app keeps between launches. The queue and [SoundTurn] keep their own part in [preferences]. */
 class SavedState(val preferences: SharedPreferences) : ScreenMemory by StoredScreenMemory(preferences) {
 
 	/** The music was on when the app stopped, or is on now: the next launch goes on with it. */
@@ -36,8 +36,8 @@ class SavedState(val preferences: SharedPreferences) : ScreenMemory by StoredScr
 		const val SEEK = "Seek"
 		const val SEEK_JUMP = "SeekJump"
 		const val PLAYBACK_SPEED = "PlaybackSpeed"
-		const val MEDIA_KEYS_OURS = "MediaKeysOurs"
 		const val RADIO_SHOWN = "RadioShown"
+		const val OTHER_APP_SOUNDS = "OtherAppSounds"
 
 		const val REPEAT = "Repeat"
 		const val SHUFFLE = "Shuffle"

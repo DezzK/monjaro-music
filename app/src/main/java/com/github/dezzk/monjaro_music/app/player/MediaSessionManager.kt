@@ -46,7 +46,7 @@ class MediaSessionManager(context: Context, private val player: MusicPlayer) : M
 	// answers them then, so the session lets them go. Only key presses pass here: a media
 	// controller's play, pause and skip go straight to the callbacks below and always count.
 	override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
-		if (!player.mediaKeys.ours) return true
+		if (player.turn.holder != SoundTurn.Holder.MUSIC) return true
 		return super.onMediaButtonEvent(mediaButtonEvent)
 	}
 

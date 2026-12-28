@@ -14,7 +14,8 @@ const val MB_EVENT = "android.intent.action.MEDIA_BUTTON"
 /**
  * After a phone call the steering wheel's play/pause may reach nobody but this broadcast: the
  * player's media session stops getting it, and the head unit's multimedia app may not start the
- * radio. So when whatever holds the keys stays silent after a press, this starts it.
+ * radio. So when the one whose turn it is stays silent after a press, this starts it. Another app
+ * answers for itself.
  */
 class HardwareKeysReceiver : BroadcastReceiver() {
     private var mainHandler = Handler(Looper.getMainLooper())
@@ -28,8 +29,15 @@ class HardwareKeysReceiver : BroadcastReceiver() {
 
         val player = MusicApp.of(context).player
         val radio = MusicApp.of(context).radio
-        if (player.mediaKeys.ours) startIfSilent({ player.silent }, player::play)
-        else startIfSilent({ radio.state.stopped }, radio::play)
+        when (player.turn.holder) {
+            SoundTurn.Holder.MUSIC -> startIfSilent({ player.silent }, player::play)
+            SoundTurn.Holder.RADIO -> {
+                // A report since the press means that the multimedia app has answered it, maybe by a pause.
+                val reports = radio.state.playReports
+                startIfSilent({ radio.state.stopped && radio.state.playReports == reports }, radio::play)
+            }
+            SoundTurn.Holder.OTHER_APP -> Unit
+        }
     }
 
     /** Gives the one that should answer the press time to start, then starts it if it is still [silent]. */

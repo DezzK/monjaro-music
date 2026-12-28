@@ -112,6 +112,23 @@ class RadioStateTest {
 	}
 
 	@Test
+	fun aYesCountsWhenTheStartMayHaveBeenMissed() {
+		val connected = RadioState(connection = RadioState.Connection.CONNECTED)
+
+		assertTrue(connected.withPlayingAnswer(true, askedAt = 0, yesCounts = true).playing)
+		// The radio stopped while the question was on its way.
+		assertFalse(connected.withPlaying(false).withPlayingAnswer(true, askedAt = 0, yesCounts = true).playing)
+	}
+
+	@Test
+	fun aRadioWithoutItsServiceDoesNotPlay() {
+		val lost = RadioState(connection = RadioState.Connection.CONNECTED).withPlaying(true).connecting()
+
+		assertFalse(lost.playing)
+		assertFalse(lost.stopped)
+	}
+
+	@Test
 	fun theRadioCountsAsStoppedOnlyWithTheServiceThere() {
 		assertFalse(RadioState(connection = RadioState.Connection.CONNECTING).stopped)
 		assertFalse(RadioState(connection = RadioState.Connection.CONNECTED, playing = true).stopped)

@@ -74,10 +74,14 @@ data class RadioState(
 	/**
 	 * The service answered whether it plays, asked when it had sent [askedAt] reports. The service
 	 * reports a start every time, but a phone call can silence the radio without a report. So only
-	 * a "no" counts, and only when no report came while the question was on its way.
+	 * a "no" counts, unless the start may have come before the app listened ([yesCounts]), and only
+	 * when no report came while the question was on its way.
 	 */
-	fun withPlayingAnswer(playing: Boolean, askedAt: Int): RadioState =
-		if (playing || askedAt != playReports) this else copy(playing = false)
+	fun withPlayingAnswer(playing: Boolean, askedAt: Int, yesCounts: Boolean = false): RadioState =
+		if (askedAt != playReports || (playing && !yesCounts)) this else copy(playing = playing)
+
+	/** The service is not there yet, or not any more, and the radio is silent without it. */
+	fun connecting(): RadioState = copy(connection = Connection.CONNECTING, playing = false)
 
 	/** A new station list ends the refresh the app asked for. */
 	fun withStations(next: List<RadioStation>): RadioState = copy(stations = next, refreshing = false)

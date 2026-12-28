@@ -18,6 +18,7 @@ import com.github.dezzk.monjaro_music.api.RadioTuner
 import com.github.dezzk.monjaro_music.api.Track
 import com.github.dezzk.monjaro_music.api.nextAfter
 import com.github.dezzk.monjaro_music.api.previousFor
+import com.github.dezzk.monjaro_music.app.HeadUnit
 import com.github.dezzk.monjaro_music.files.ExplorerFile
 import com.github.dezzk.monjaro_music.files.FileMetadata
 import com.github.dezzk.monjaro_music.files.Moirai
@@ -38,10 +39,9 @@ class MusicPlayer(
 	private val radio: RadioTuner,
 ) : Player, MediaPlayer.OnCompletionListener, AudioManager.OnAudioFocusChangeListener {
 
-	/** Who answers the steering wheel's media keys: the player or the head unit's multimedia app. */
-	val mediaKeys = MediaKeys(saved.preferences) { MultimediaApp.releaseMediaKeys(context) }
+	/** Whether the music or the radio is on the screens and answers the steering wheel's media keys. */
+	val turn = SoundTurn(saved.preferences) { MultimediaApp.releaseMediaKeys(context) }
 
-	private val shownSource = ShownSource(saved.preferences)
 	private val hasRadio = MultimediaApp.hasRadio(context)
 
 	private val queue = PlayQueue(saved.preferences)
@@ -89,7 +89,15 @@ class MusicPlayer(
 	val silent: Boolean
 		get() = media != null && !media.isPlayingSafe
 
+	/** The music was on when the app stopped, and nothing else has had the sound since. */
+	private val goesOn: Boolean
+		get() = saved.playing && turn.holder == SoundTurn.Holder.MUSIC
+
 	init {
+		if (HeadUnit.justStarted()) {
+			saved.playing = false
+			turn.onHeadUnitStarted()
+		}
 		queue.setTrack(saved.trackPath) // the queue is saved without its position: find the saved track in it
 		track = readTrack(saved.trackPath)
 	}
@@ -99,10 +107,9 @@ class MusicPlayer(
 
 	init {
 		// The radio has no media session, so the player hears the steering wheel even while the radio
-		// plays; its start hands the keys over to the multimedia app that runs it.
+		// plays; its start leaves the keys to the multimedia app that runs it.
 		if (hasRadio) radio.addListener {
-			mediaKeys.onRadioPlaying(it.playing)
-			shownSource.onRadioPlaying(it.playing)
+			turn.onRadioPlaying(it.playing)
 			publish()
 		}
 	}
@@ -124,12 +131,11 @@ class MusicPlayer(
 		speed = saved.speed,
 		skipSeconds = saved.skipSeconds,
 		sleepTimer = sleepTimer.state,
-		radioShown = hasRadio && shownSource.radio,
+		radioShown = hasRadio && turn.radioShown,
 	)
 
 	/** Ends every change: saves where the track is and tells everyone what is different. */
 	private fun publish() {
-		shownSource.onMusicPlaying(playing)
 		val next = snapshot()
 		if (next == state) return
 		saved.trackPosition = next.position.toInt()
@@ -145,8 +151,8 @@ class MusicPlayer(
 	 */
 	fun restore() {
 		val media = media
-		if (media == null) playing = saved.playing && track.isSet // the service is about to start it
-		else if (!media.isPlayingSafe) restoreTrack(saved.playing)
+		if (media == null) playing = goesOn && track.isSet // the service is about to start it
+		else if (!media.isPlayingSafe) restoreTrack(goesOn)
 		publish()
 		PlaybackService.start(context)
 	}
@@ -172,7 +178,7 @@ class MusicPlayer(
 		if (hasRadio) radio.connect()
 
 		// A command that woke the service says itself whether to play; the music does not go on by itself then.
-		val resume = saved.playing && (playing || waiting.isEmpty())
+		val resume = goesOn && (playing || waiting.isEmpty())
 		playing = false
 		restoreTrack(resume)
 
@@ -271,19 +277,16 @@ class MusicPlayer(
 	override fun cancelSleepTimer() = change { sleepTimer.cancel() }
 
 	override fun openRadio() = change {
-		shownSource.showRadio()
+		turn.toRadio()
 		radio.connect()
 		radio.play()
 	}
 
 	override fun returnFromRadio() = change {
 		val radioWasPlaying = radio.state.playing
-		shownSource.showMusic()
-		mediaKeys.claim()
-		if (radioWasPlaying) {
-			radio.pause()
-			if (track.isSet) play()
-		}
+		turn.toMusic()
+		radio.pause() // a silent one may still be about to start
+		if (radioWasPlaying && track.isSet) play()
 	}
 
 	// Loading
@@ -376,7 +379,7 @@ class MusicPlayer(
 		val media = media ?: return
 		if (play) {
 			context.registerReceiver(noisyReceiver, noisyIntentFilter) // headphone removal
-			mediaKeys.claim()
+			turn.toMusic()
 		} else {
 			context.unregisterReceiverSafe(noisyReceiver)
 		}
@@ -426,7 +429,7 @@ class MusicPlayer(
 	// A phone call borrows the sound: the music pauses and goes on after it. Another app that takes
 	// the sound for good takes the keys too.
 	override fun onAudioFocusChange(focusChange: Int) {
-		if (focusChange == AudioManager.AUDIOFOCUS_LOSS) mediaKeys.handOver()
+		if (focusChange == AudioManager.AUDIOFOCUS_LOSS) turn.onSoundTaken()
 		when (audioFocus.responseTo(focusChange, media.isPlayingSafe)) {
 			FocusResponse.PAUSE -> setPlaying(false)
 			FocusResponse.RESUME -> playPause(true)
