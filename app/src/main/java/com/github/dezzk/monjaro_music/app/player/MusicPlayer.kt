@@ -6,9 +6,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.media.MediaPlayer
 import android.media.audiofx.AudioEffect
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import com.github.dezzk.monjaro_music.api.MultimediaApp
 import com.github.dezzk.monjaro_music.api.Player
@@ -41,6 +43,8 @@ class MusicPlayer(
 
 	/** Whether the music or the radio is on the screens and answers the steering wheel's media keys. */
 	val turn = SoundTurn(saved.preferences) { MultimediaApp.releaseMediaKeys(context) }
+
+	val otherSound = OtherSound()
 
 	private val hasRadio = MultimediaApp.hasRadio(context)
 
@@ -85,9 +89,18 @@ class MusicPlayer(
 	}
 	private val noisyIntentFilter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
 
-	/** Ready to sound and not sounding: a press of play/pause means "play". */
+	// The system does not say whose sound it is, but while the music or the radio plays, no other app does.
+	private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
+		override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
+			if (playing || radio.state.playing) return
+			val sounds = configs.any { it.audioAttributes.volumeControlStream == AudioManager.STREAM_MUSIC }
+			otherSound.onChange(sounds, SystemClock.elapsedRealtime())
+		}
+	}
+
+	/** Something shows the player, and it does not sound: a press of play/pause means "play". */
 	val silent: Boolean
-		get() = media != null && !media.isPlayingSafe
+		get() = listeners.isNotEmpty() && !media.isPlayingSafe
 
 	/** The music was on when the app stopped, and nothing else has had the sound since. */
 	private val goesOn: Boolean
@@ -109,9 +122,13 @@ class MusicPlayer(
 		// The radio has no media session, so the player hears the steering wheel even while the radio
 		// plays; its start leaves the keys to the multimedia app that runs it.
 		if (hasRadio) radio.addListener {
+			if (it.playing) otherSound.forget()
 			turn.onRadioPlaying(it.playing)
 			publish()
 		}
+		val audio = context.getSystemService(AudioManager::class.java)
+		audio.registerAudioPlaybackCallback(playbackCallback, Moirai.MAIN)
+		playbackCallback.onPlaybackConfigChanged(audio.activePlaybackConfigurations) // what sounds already
 	}
 
 	override fun addListener(listener: Player.Listener) {
@@ -380,6 +397,7 @@ class MusicPlayer(
 		if (play) {
 			context.registerReceiver(noisyReceiver, noisyIntentFilter) // headphone removal
 			turn.toMusic()
+			otherSound.forget()
 		} else {
 			context.unregisterReceiverSafe(noisyReceiver)
 		}
