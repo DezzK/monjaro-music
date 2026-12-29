@@ -21,6 +21,7 @@ import com.github.dezzk.monjaro_music.api.Track
 import com.github.dezzk.monjaro_music.api.nextAfter
 import com.github.dezzk.monjaro_music.api.previousFor
 import com.github.dezzk.monjaro_music.app.HeadUnit
+import com.github.dezzk.monjaro_music.files.DriveWatcher
 import com.github.dezzk.monjaro_music.files.ExplorerFile
 import com.github.dezzk.monjaro_music.files.FileMetadata
 import com.github.dezzk.monjaro_music.files.Moirai
@@ -113,6 +114,7 @@ class MusicPlayer(
 		}
 		queue.setTrack(saved.trackPath) // the queue is saved without its position: find the saved track in it
 		track = readTrack(saved.trackPath)
+		DriveWatcher(context, ::findTrack).start()
 	}
 
 	override var state = snapshot()
@@ -322,6 +324,16 @@ class MusicPlayer(
 		if (!track.isSet) track = readTrack(path)
 		moveTo(seek.toLong())
 		return true
+	}
+
+	/**
+	 * The head unit starts apps before it mounts the drives, so a track known only by its path gets its
+	 * name when its drive comes. Nothing starts to play by itself.
+	 */
+	private fun findTrack() {
+		if (track.isSet || track.path.isEmpty()) return
+		track = readTrack(track.path)
+		publish()
 	}
 
 	/** False when the file can't be played. */
