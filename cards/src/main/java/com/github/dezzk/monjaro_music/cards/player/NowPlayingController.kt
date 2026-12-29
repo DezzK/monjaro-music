@@ -8,14 +8,15 @@ import com.github.dezzk.monjaro_music.api.Player
 import com.github.dezzk.monjaro_music.api.PlayerState
 import com.github.dezzk.monjaro_music.api.RepeatMode
 import com.github.dezzk.monjaro_music.api.endOf
-import com.github.dezzk.monjaro_music.api.indexAt
 import com.github.dezzk.monjaro_music.api.togglePlay
 import com.github.dezzk.monjaro_music.cards.OnSeekBarChangeListener
 import com.github.dezzk.monjaro_music.cards.R
 import com.github.dezzk.monjaro_music.cards.TrackLabels
+import com.github.dezzk.monjaro_music.cards.TrackPart
 import com.github.dezzk.monjaro_music.cards.databinding.NowPlayingCardBinding
 import com.github.dezzk.monjaro_music.cards.formatDuration
 import com.github.dezzk.monjaro_music.cards.library.LibraryMode
+import com.github.dezzk.monjaro_music.cards.upNextTitle
 import com.github.dezzk.monjaro_music.files.FileCache
 import com.github.dezzk.monjaro_music.files.FileMetadata
 import com.github.dezzk.monjaro_music.files.Moirai
@@ -45,10 +46,8 @@ class NowPlayingController(
 	// Puts the bar back where the track is, if letting go of the thumb moved nothing.
 	private val settleSeek = Runnable { renderSeek() }
 
-	// The part of the track the seek bar covers: the current chapter, or the whole track.
-	private var rangeStart = 0L
-	private var rangeEnd = 0L
-	private var chapterIndex = NO_CHAPTER
+	/** What the seek bar covers. */
+	private var part = TrackPart.of(shown)
 
 	/** The next track whose tags were asked for last. */
 	private var tagsAskedFor: String? = null
@@ -70,7 +69,7 @@ class NowPlayingController(
 
 			override fun onStopTrackingTouch(p0: SeekBar?) {
 				draggingSeek = false
-				player.seekTo(rangeStart + binding.seekBar.progress)
+				player.seekTo(part.start + binding.seekBar.progress)
 				binding.seekBar.postDelayed(settleSeek, SEEK_SETTLE_MILLIS)
 			}
 		})
@@ -156,7 +155,6 @@ class NowPlayingController(
 		binding.bookRow.visibility = if (track.hasChapters) View.VISIBLE else View.GONE
 		binding.bookProgress.setChapters(chapters.indices.map { chapters.endOf(it, track.duration) - chapters[it].startTime })
 
-		chapterIndex = NO_CHAPTER
 		binding.cover.showCoverOf(track.path)
 	}
 
@@ -164,36 +162,25 @@ class NowPlayingController(
 		// While a finger holds the thumb the range stays put, or the drop would land in another chapter.
 		if (draggingSeek) return
 		val track = shown.track
-		val seek = shown.position
-		val chapters = track.chapters
+		val before = part
+		part = TrackPart.of(shown)
+		if (part != before) renderUpNext()
 
-		if (track.hasChapters) {
-			val index = chapters.indexAt(seek)
-			if (index != chapterIndex) {
-				chapterIndex = index
-				val chapter = chapters[index]
-				rangeStart = chapter.startTime
-				rangeEnd = chapters.endOf(index, track.duration)
-				binding.chapterChip.text = TrackLabels.chapterOfCount(chapter, chapters.size, context)
-				renderUpNext()
-			}
-			binding.bookProgress.setPosition(seek)
-			binding.bookText.text = context.getString(R.string.bookProgress, formatDuration(seek), formatDuration(track.duration))
-		} else {
-			rangeStart = 0L
-			rangeEnd = track.duration
+		part.chapter?.let { index ->
+			binding.chapterChip.text = TrackLabels.chapterOfCount(track.chapters[index], track.chapters.size, context)
+			binding.bookProgress.setPosition(shown.position)
+			binding.bookText.text = context.getString(R.string.bookProgress, formatDuration(shown.position), formatDuration(track.duration))
 		}
 
 		binding.chapterChip.visibility = if (track.hasChapters) View.VISIBLE else View.GONE
 		binding.subtitle.visibility = if (track.hasChapters || binding.subtitle.text.isEmpty()) View.GONE else View.VISIBLE
 
-		val length = (rangeEnd - rangeStart).coerceAtLeast(0L)
-		binding.seekBar.max = length.toInt()
+		binding.seekBar.max = part.length.toInt()
 		// The time under the bar is the bar's own position, as while dragging, so the two never disagree.
-		val progress = (seek - rangeStart).coerceIn(0L, length)
+		val progress = part.progress(shown.position)
 		binding.seekBar.progress = progress.toInt()
 		binding.position.text = if (track.isSet) formatDuration(progress) else context.getString(R.string.blankTime)
-		binding.duration.text = if (track.isSet) formatDuration(length) else context.getString(R.string.blankTime)
+		binding.duration.text = if (track.isSet) formatDuration(part.length) else context.getString(R.string.blankTime)
 	}
 
 	private fun renderModes() {
@@ -206,19 +193,9 @@ class NowPlayingController(
 	private fun renderUpNext() {
 		binding.queuePill.text = context.getString(R.string.queuePill, shown.queue.tracks.size)
 
-		val chapters = shown.track.chapters
-		if (shown.track.hasChapters && chapterIndex in 0 until chapters.size - 1) {
-			binding.upNextTitle.text = TrackLabels.chapterWithNumber(chapters[chapterIndex + 1], context)
-			return
-		}
-
 		val nextPath = shown.queue.next
 		if (nextPath != null && !shown.queue.shuffle) readTags(nextPath)
-		binding.upNextTitle.text = when {
-			shown.queue.shuffle -> context.getString(R.string.upNextShuffle)
-			nextPath == null -> context.getString(R.string.upNextEnd)
-			else -> TrackLabels.quickTitle(nextPath)
-		}
+		binding.upNextTitle.text = upNextTitle(shown, part, context)
 	}
 
 	/** No list on the screen may have read the next track yet: it stands under its file name until then. */
@@ -233,7 +210,6 @@ class NowPlayingController(
 	}
 
 	companion object {
-		private const val NO_CHAPTER = -1
 		private const val OPAQUE = 255
 		private const val TRANSPARENT = 0
 
