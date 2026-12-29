@@ -28,7 +28,8 @@ class CardSwitcher(
 
 	/**
 	 * The library the user opened with its button stays open when the activity is recreated, as
-	 * at every day/night switch. A panel the player opened does not: the library comes back on its folder.
+	 * at every day/night switch, or when the screen remembers it. A panel the player opened does not:
+	 * the library comes back on its folder.
 	 */
 	val keepsLibraryOpen: Boolean get() = libraryShown && !openedFromPlayer
 

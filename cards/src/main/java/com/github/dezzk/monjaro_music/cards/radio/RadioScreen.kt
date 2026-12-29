@@ -30,7 +30,7 @@ class RadioScreen(
 	var stationsShown = false
 		private set
 
-	fun initialize(saved: Bundle?) {
+	fun initialize(saved: Bundle?, stationsOpen: Boolean) {
 		card.initialize()
 		stations.initialize(saved?.getString(KEY_TAB)?.let { StationsController.Tab.valueOf(it) } ?: StationsController.Tab.FAVORITES)
 		miniPlayer?.initialize()
@@ -40,7 +40,7 @@ class RadioScreen(
 			binding.radioCard.root.layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT
 			(binding.stations.root.layoutParams as ViewGroup.MarginLayoutParams).marginStart = 0
 		}
-		if (layout.listOnDemand) showStations(saved?.getBoolean(KEY_STATIONS_SHOWN) == true) else placeAnnouncement()
+		if (layout.listOnDemand) showStations(stationsOpen) else placeAnnouncement()
 		radio.addListener(this)
 	}
 
@@ -51,7 +51,6 @@ class RadioScreen(
 
 	fun saveState(outState: Bundle) {
 		outState.putString(KEY_TAB, stations.tab.name)
-		outState.putBoolean(KEY_STATIONS_SHOWN, stationsShown)
 	}
 
 	fun startVolumePolling() = card.startVolumePolling()
@@ -112,6 +111,5 @@ class RadioScreen(
 
 	private companion object {
 		const val KEY_TAB = "radioTab"
-		const val KEY_STATIONS_SHOWN = "radioStationsShown"
 	}
 }

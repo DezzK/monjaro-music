@@ -8,6 +8,9 @@ import java.io.File
 interface ScreenMemory {
 	/** The folder the user opened last, or the internal storage while that folder cannot be reached. */
 	var directory: File
+
+	/** Whether the list was left open beside the player, where it opens there on demand. */
+	var listOpen: Boolean
 }
 
 /** Keeps it in the app's [preferences]. */
@@ -21,7 +24,12 @@ class StoredScreenMemory(private val preferences: SharedPreferences) : ScreenMem
 		}
 		set(value) = preferences.edit().putString(DIRECTORY, value.absolutePath).apply()
 
+	override var listOpen: Boolean
+		get() = preferences.getBoolean(LIST_OPEN, false)
+		set(value) = preferences.edit().putBoolean(LIST_OPEN, value).apply()
+
 	private companion object {
 		const val DIRECTORY = "CurrentDirectory"
+		const val LIST_OPEN = "ListOpen"
 	}
 }

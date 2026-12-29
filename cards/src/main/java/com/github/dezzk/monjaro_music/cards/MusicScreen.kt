@@ -18,7 +18,8 @@ import com.github.dezzk.monjaro_music.cards.radio.RadioScreen
  *
  * In an [expanding][WindowLayout.EXPANDING] layout the player stands alone until its library or the
  * radio's stations are opened beside it: [onListShown] tells the app around when to make room for the
- * list and when the room is free again, and [closeList] closes it from outside.
+ * list and when the room is free again, and [closeList] closes it from outside. The next launch finds
+ * the list as it was left, see [ScreenMemory.listOpen].
  *
  * It draws any [player] and [radio]: the app's own, or the ones another app runs. The files it lists
  * itself, so the app around it needs access to them.
@@ -29,9 +30,11 @@ class MusicScreen(
 	player: Player,
 	/** Null when this head unit has no radio. */
 	radio: RadioTuner?,
-	memory: ScreenMemory,
+	private val memory: ScreenMemory,
 	private val onListShown: (Boolean) -> Unit = {},
 ) {
+	private val listBesidePlayer = layout == WindowLayout.EXPANDING
+
 	private val screens = ScreenSwitcher(binding.musicCards, binding.radioCards, player, radio, ::carryList)
 
 	private val library: LibraryController = LibraryController(
@@ -40,6 +43,7 @@ class MusicScreen(
 			override fun onModeChanged(mode: LibraryMode) {
 				nowPlaying.showOpenMode(mode)
 				cards.onLibraryModeChanged(mode)
+				rememberList()
 			}
 
 			override fun panelsCloseToPlayer() = cards.panelsCloseToPlayer()
@@ -66,17 +70,21 @@ class MusicScreen(
 
 	/** [saved] is what [saveState] kept over a recreation, as at every day/night switch. */
 	fun initialize(saved: Bundle?) {
+		// The lists are remembered anew as they come up, so how they were left is read before that.
+		val libraryOpen = if (listBesidePlayer) memory.listOpen else saved?.getBoolean(KEY_LIBRARY_OPEN) == true
+		val stationsOpen = if (listBesidePlayer) memory.listOpen else saved?.getBoolean(KEY_STATIONS_OPEN) == true
 		nowPlaying.initialize()
 		library.initialize()
-		cards.initialize(libraryOpen = saved?.getBoolean(KEY_LIBRARY_OPEN) == true)
+		cards.initialize(libraryOpen)
 		miniPlayer?.initialize()
-		radioScreen?.initialize(saved)
+		radioScreen?.initialize(saved, stationsOpen)
 		screens.initialize()
 		reportList()
 	}
 
 	fun saveState(outState: Bundle) {
 		outState.putBoolean(KEY_LIBRARY_OPEN, cards.keepsLibraryOpen)
+		outState.putBoolean(KEY_STATIONS_OPEN, radioScreen?.stationsShown == true)
 		radioScreen?.saveState(outState)
 	}
 
@@ -112,7 +120,7 @@ class MusicScreen(
 
 	/** Where a list opens beside the player, an open one stays open over a switch: the other screen's takes its place. */
 	private fun carryList() {
-		if (layout != WindowLayout.EXPANDING) return
+		if (!listBesidePlayer) return
 		val open = listShown(ofRadio = !screens.radioShown)
 		when {
 			screens.radioShown -> radioScreen?.showStations(open)
@@ -121,9 +129,18 @@ class MusicScreen(
 		}
 	}
 
-	private fun reportList() = onListShown(listShown)
+	private fun reportList() {
+		rememberList()
+		onListShown(listShown)
+	}
+
+	private fun rememberList() {
+		if (!listBesidePlayer) return
+		memory.listOpen = if (screens.radioShown) radioScreen?.stationsShown == true else cards.keepsLibraryOpen
+	}
 
 	private companion object {
 		const val KEY_LIBRARY_OPEN = "libraryOpen"
+		const val KEY_STATIONS_OPEN = "radioStationsShown"
 	}
 }
