@@ -7,6 +7,7 @@ import com.github.dezzk.monjaro_music.cards.databinding.MusicScreenBinding
 import com.github.dezzk.monjaro_music.cards.library.DeleteDialog
 import com.github.dezzk.monjaro_music.cards.library.LibraryController
 import com.github.dezzk.monjaro_music.cards.library.LibraryMode
+import com.github.dezzk.monjaro_music.cards.library.SettingsPage
 import com.github.dezzk.monjaro_music.cards.player.MiniPlayer
 import com.github.dezzk.monjaro_music.cards.player.NowPlayingController
 import com.github.dezzk.monjaro_music.cards.radio.RadioScreen
@@ -32,13 +33,15 @@ class MusicScreen(
 	radio: RadioTuner?,
 	private val memory: ScreenMemory,
 	private val onListShown: (Boolean) -> Unit = {},
+	/** What the app adds to the settings, if anything. */
+	settingsPage: SettingsPage? = null,
 ) {
 	private val listBesidePlayer = layout == WindowLayout.EXPANDING
 
 	private val screens = ScreenSwitcher(binding.musicCards, binding.radioCards, player, radio, ::carryList)
 
 	private val library: LibraryController = LibraryController(
-		binding.library, DeleteDialog(binding.deleteDialog), layout.compactLibrary, player, memory,
+		binding.library, DeleteDialog(binding.deleteDialog), layout.compactLibrary, player, memory, settingsPage,
 		object : LibraryController.Host {
 			override fun onModeChanged(mode: LibraryMode) {
 				nowPlaying.showOpenMode(mode)
@@ -86,6 +89,16 @@ class MusicScreen(
 		outState.putBoolean(KEY_LIBRARY_OPEN, cards.keepsLibraryOpen)
 		outState.putBoolean(KEY_STATIONS_OPEN, radioScreen?.stationsShown == true)
 		radioScreen?.saveState(outState)
+	}
+
+	/** Shows the list of what is on now: the library on its folder, or the radio's stations. */
+	fun openList() {
+		if (screens.radioShown) {
+			radioScreen?.showStations(true)
+		} else {
+			library.showFolder()
+			cards.showLibrary()
+		}
 	}
 
 	/** Closes the list opened on demand, whichever shows. */

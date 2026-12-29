@@ -84,6 +84,14 @@
 				android:text="@string/actionClearQueue"
 				android:visibility="gone" />
 
+			<!-- The app's own page of the settings; its name and icon come with it. -->
+			<TextView
+				android:id="@+id/openAppPage"
+				style="@style/Pill"
+				android:layout_marginStart="@dimen/spaceMedium"
+				android:fontFamily="sans-serif"
+				android:visibility="gone" />
+
 			<TextView
 				android:id="@+id/openAbout"
 				style="@style/Pill"
@@ -259,6 +267,12 @@
 		<include
 			android:id="@+id/aboutPanel"
 			layout="@layout/about_panel"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:visibility="gone" />
+
+		<FrameLayout
+			android:id="@+id/appPage"
 			android:layout_width="match_parent"
 			android:layout_height="match_parent"
 			android:visibility="gone" />

@@ -1,15 +1,14 @@
 package com.github.dezzk.monjaro_music.cards.library
 
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.TextView
 import com.github.dezzk.monjaro_music.api.Player
 import com.github.dezzk.monjaro_music.api.PlayerSettings
 import com.github.dezzk.monjaro_music.api.PlayerState
 import com.github.dezzk.monjaro_music.cards.R
+import com.github.dezzk.monjaro_music.cards.SegmentGroup
 import com.github.dezzk.monjaro_music.cards.databinding.SettingsPanelBinding
 import com.github.dezzk.monjaro_music.cards.formatDuration
 
@@ -18,22 +17,15 @@ class SettingsPanel(private val binding: SettingsPanelBinding, private val playe
 
 	private val context = binding.root.context
 	private var shown = player.state
-	private val sleepButtons = ArrayList<Pair<Int, TextView>>()
+	private val sleep = SegmentGroup(binding.sleepOptions, listOf(SLEEP_OFF) + PlayerSettings.SLEEP_TIMER_MINUTES, ::sleepLabel) { minutes ->
+		if (minutes == SLEEP_OFF) player.cancelSleepTimer() else player.startSleepTimer(minutes)
+	}
 
 	fun initialize() {
 		binding.speedDown.setOnClickListener { changeSpeed(-PlayerSettings.SPEED_STEP) }
 		binding.speedUp.setOnClickListener { changeSpeed(PlayerSettings.SPEED_STEP) }
 		binding.seekJumpDown.setOnClickListener { changeSkip(-1) }
 		binding.seekJumpUp.setOnClickListener { changeSkip(1) }
-
-		val inflater = LayoutInflater.from(context)
-		for (minutes in listOf(SLEEP_OFF) + PlayerSettings.SLEEP_TIMER_MINUTES) {
-			val button = inflater.inflate(R.layout.sleep_option, binding.sleepOptions, false) as TextView
-			button.text = if (minutes == SLEEP_OFF) context.getString(R.string.sleepOff) else context.getString(R.string.minutesValue, minutes)
-			button.setOnClickListener { if (minutes == SLEEP_OFF) player.cancelSleepTimer() else player.startSleepTimer(minutes) }
-			binding.sleepOptions.addView(button)
-			sleepButtons += minutes to button
-		}
 
 		render()
 		player.addListener(this)
@@ -52,6 +44,9 @@ class SettingsPanel(private val binding: SettingsPanelBinding, private val playe
 		binding.sleepLabel.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 		(binding.sleepOptions.layoutParams as ViewGroup.MarginLayoutParams).topMargin = gap
 	}
+
+	private fun sleepLabel(minutes: Int): String =
+		if (minutes == SLEEP_OFF) context.getString(R.string.sleepOff) else context.getString(R.string.minutesValue, minutes)
 
 	private fun changeSpeed(delta: Float) = player.setSpeed(shown.speed + delta)
 
@@ -75,7 +70,7 @@ class SettingsPanel(private val binding: SettingsPanelBinding, private val playe
 		binding.seekJumpValue.text = context.getString(R.string.secondsValue, shown.skipSeconds)
 
 		val timer = shown.sleepTimer
-		for ((minutes, button) in sleepButtons) button.isActivated = minutes == (timer?.minutes ?: SLEEP_OFF)
+		sleep.choose(timer?.minutes ?: SLEEP_OFF)
 		binding.sleepRemaining.visibility = if (timer != null) View.VISIBLE else View.GONE
 		binding.sleepRemaining.text = context.getString(R.string.sleepRemaining, formatDuration(timer?.millisLeft ?: 0L))
 	}

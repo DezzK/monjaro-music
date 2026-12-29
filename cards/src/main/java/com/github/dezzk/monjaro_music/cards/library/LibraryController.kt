@@ -27,7 +27,7 @@ import java.io.File
 
 /**
  * The library card: folders and tracks, and in its place the queue, the chapters, the settings with
- * the About panel under them, or the cover. Owns selection and search, which only apply to a folder.
+ * the About panel and the app's own page under them, or the cover. Owns selection and search, which only apply to a folder.
  * Beside the search, a button switches the window to the radio.
  */
 class LibraryController(
@@ -37,6 +37,8 @@ class LibraryController(
 	private val compact: Boolean,
 	private val player: Player,
 	private val memory: ScreenMemory,
+	/** Null when the app around has nothing to add to the settings. */
+	private val appPage: SettingsPage?,
 	private val host: Host,
 ) : Player.Listener {
 
@@ -86,6 +88,12 @@ class LibraryController(
 		binding.settings.setOnClickListener { setMode(LibraryMode.SETTINGS) }
 		binding.openRadio.setOnClickListener { host.openRadio() }
 		binding.openAbout.setOnClickListener { setMode(LibraryMode.ABOUT) }
+		if (appPage != null) {
+			binding.openAppPage.setText(appPage.title)
+			binding.openAppPage.setCompoundDrawablesRelativeWithIntrinsicBounds(appPage.icon, 0, 0, 0)
+			binding.openAppPage.setOnClickListener { setMode(LibraryMode.APP_PAGE) }
+			binding.appPage.addView(appPage.createView(binding.appPage))
+		}
 		binding.clearQueue.setOnClickListener { player.clearQueue() }
 
 		binding.cancelSelection.setOnClickListener {
@@ -114,7 +122,7 @@ class LibraryController(
 		}
 
 		if (compact) {
-			listOf(binding.playSelected, binding.queueSelected, binding.deleteSelected, binding.clearQueue, binding.openAbout, binding.openRadio).forEach { it.showIconOnly() }
+			listOf(binding.playSelected, binding.queueSelected, binding.deleteSelected, binding.clearQueue, binding.openAppPage, binding.openAbout, binding.openRadio).forEach { it.showIconOnly() }
 			settings.useCompactLayout()
 			about.useCompactLayout()
 			cover.useCompactLayout()
@@ -164,7 +172,7 @@ class LibraryController(
 		when {
 			deleteDialog.isShown -> deleteDialog.hide()
 			mode == LibraryMode.COVER -> closeCover()
-			mode == LibraryMode.ABOUT -> closeAbout()
+			underSettings -> backToSettings()
 			mode != LibraryMode.FOLDER -> closePanel()
 			selection.isActive -> {
 				selection.clear()
@@ -179,8 +187,10 @@ class LibraryController(
 
 	private fun closeCover() = if (coverReturnMode == LibraryMode.FOLDER) closePanel() else setMode(coverReturnMode)
 
-	// The About panel opens from the settings and leads back to them.
-	private fun closeAbout() = setMode(LibraryMode.SETTINGS)
+	/** The panel opened from the settings and leads back to them. */
+	private val underSettings: Boolean get() = mode == LibraryMode.ABOUT || mode == LibraryMode.APP_PAGE
+
+	private fun backToSettings() = setMode(LibraryMode.SETTINGS)
 
 	private fun closePanel() {
 		if (host.panelsCloseToPlayer()) host.showPlayer() else setMode(LibraryMode.FOLDER)
@@ -199,6 +209,7 @@ class LibraryController(
 		when (newMode) {
 			LibraryMode.COVER -> showCover()
 			LibraryMode.ABOUT -> about.show()
+			LibraryMode.APP_PAGE -> appPage?.onShown()
 			LibraryMode.QUEUE -> info.requestMetadata(shown.queue.tracks)
 			else -> Unit
 		}
@@ -254,6 +265,7 @@ class LibraryController(
 				formatDuration(shown.track.duration)))
 			LibraryMode.SETTINGS -> context.getString(R.string.settingsTitle) to ""
 			LibraryMode.ABOUT -> context.getString(R.string.aboutTitle) to about.versionLabel
+			LibraryMode.APP_PAGE -> appPage?.let { context.getString(it.title) }.orEmpty() to ""
 			LibraryMode.COVER -> "" to ""
 		}
 		binding.headerTitle.text = title
@@ -282,6 +294,7 @@ class LibraryController(
 		binding.back.visibility = if (!inFolder || folder.parent() != null) View.VISIBLE else View.GONE
 		binding.clearQueue.visibility = if (mode == LibraryMode.QUEUE) View.VISIBLE else View.GONE
 		binding.openAbout.visibility = if (mode == LibraryMode.SETTINGS) View.VISIBLE else View.GONE
+		binding.openAppPage.visibility = if (mode == LibraryMode.SETTINGS && appPage != null) View.VISIBLE else View.GONE
 		binding.openRadio.visibility = if (inFolder && host.radioAvailable) View.VISIBLE else View.GONE
 		binding.search.visibility = if (inFolder) View.VISIBLE else View.GONE
 		binding.settings.visibility = if (inFolder) View.VISIBLE else View.GONE
@@ -296,9 +309,8 @@ class LibraryController(
 		val crumbs: List<Crumb>
 		val separated: Boolean
 		when {
-			// The About panel's chip leads back to the settings it opened from.
-			mode == LibraryMode.ABOUT -> {
-				crumbs = listOf(Crumb(context.getString(R.string.settingsTitle), false) { closeAbout() })
+			underSettings -> {
+				crumbs = listOf(Crumb(context.getString(R.string.settingsTitle), false) { backToSettings() })
 				separated = false
 			}
 			// Outside the folder view one chip names the folder to return to.
@@ -338,6 +350,7 @@ class LibraryController(
 		binding.list.visibility = if (isList) View.VISIBLE else View.GONE
 		binding.settingsPanel.root.visibility = if (mode == LibraryMode.SETTINGS) View.VISIBLE else View.GONE
 		binding.aboutPanel.root.visibility = if (mode == LibraryMode.ABOUT) View.VISIBLE else View.GONE
+		binding.appPage.visibility = if (mode == LibraryMode.APP_PAGE) View.VISIBLE else View.GONE
 		binding.coverPanel.root.visibility = if (mode == LibraryMode.COVER) View.VISIBLE else View.GONE
 		renderList()
 	}

@@ -37,6 +37,7 @@ An app signed with the same key can show the same cards, or draw its own over th
 - The window's theme descends from `Theme.MusicCards` and takes the player's sizes from `WindowLayout.playerSizes`, applied before the layout is inflated. `WindowLayout.of` picks the layout by the width of the window; an app that gives the cards only a part of it calls `forWidth` with the width they get.
 - With `WindowLayout.EXPANDING` the player stands alone, and the library or the stations open beside it. `MusicScreen` reports it to `onListShown`, so the app can make room; `closeList()` closes the list from outside. Together they take `nowPlayingWidth` + `cardGap` + whatever is left for the list.
 - Pass a `ScreenMemory` that keeps the open folder and, with `EXPANDING`, whether the list was left open beside the player; `StoredScreenMemory` keeps both in the app's preferences.
+- Pass a `SettingsPage` to add a page of the app's own to the settings, behind a button beside About.
 - `onConnectionChanged` of a client tells when Monjaro Music comes and goes, for an app that wants to say so.
 
 The two apps are updated apart, so methods and report fields are only ever added, at the end. Constants travel by name, and a name the reader does not know is skipped.
