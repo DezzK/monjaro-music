@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<color name="notificationAccent">#000000</color>
+
+	<!-- The home screen widget by day. The rest of its colors are the cards' own. It is read from farther
+	     away than the cards and over a wallpaper, so its second line and icons stand out more. -->
+	<color name="widgetTextSecondary">#535870</color>
+	<!-- On a card the wallpaper shows through -->
+	<color name="widgetTextSecondaryStrong">#383E52</color>
+	<color name="widgetIcon">#4A5163</color>
+	<color name="widgetTile">#CCDFF0</color>
+	<color name="widgetTeal">#00756B</color>
+	<color name="widgetAmber">#955700</color>
+	<color name="widgetPink">#B0305C</color>
+
+	<!-- The widget over a cover or right on the wallpaper, whatever the time of day -->
+	<color name="widgetInkWhite">#FFFFFF</color>
+	<color name="widgetInkBlack">#101318</color>
+	<!-- Darkens a cover behind the texts, and rounds off the buttons that stand on it -->
+	<color name="widgetScrim">#05080E</color>
+	<color name="widgetBlurDim">#A3080B12</color>
+	<color name="widgetRipple">#33808080</color>
+
+	<!-- Over the photo behind a widget's preview -->
+	<color name="widgetPreviewFrame">#B3FFFFFF</color>
+	<color name="widgetPreviewLabel">#C7080B12</color>
 </resources>

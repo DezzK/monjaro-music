@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Every part a widget can have, each in a slot of its own. WidgetRenderer puts them in place and hides
+	the ones that are not needed. The views stay the same from one update to the next: a launcher applies
+	the whole widget again every second while a track plays, and a button replaced under a finger would
+	lose the press.
+
+	The full names keep a launcher built with AppCompat from putting its own views in place of the
+	system's ones: those refuse to be changed from outside.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+	<android.widget.ImageView
+		android:id="@+id/widgetCard"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:importantForAccessibility="no"
+		android:scaleType="fitXY"
+		android:src="@drawable/widget_card" />
+
+	<!-- The cover behind everything, sharp or blurred -->
+	<android.widget.ImageView
+		android:id="@+id/widgetPicture"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:importantForAccessibility="no"
+		android:scaleType="fitXY" />
+
+	<FrameLayout
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="center">
+
+		<!-- As large as the widget was laid out for. A launcher that gives it more room without saying so
+		     gets the parts in the middle of the card. -->
+		<android.widget.TextView
+			android:id="@+id/widgetStrut"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:importantForAccessibility="no" />
+
+		<FrameLayout
+			android:id="@+id/widgetCoverSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetCover"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:importantForAccessibility="no"
+				android:scaleType="fitCenter" />
+		</FrameLayout>
+
+		<LinearLayout
+			android:id="@+id/widgetTitleSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.TextView
+				android:id="@+id/widgetTitle"
+				style="@style/WidgetText" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/widgetSubtitleSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.TextView
+				android:id="@+id/widgetSubtitle"
+				style="@style/WidgetText" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/widgetPositionSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.TextView
+				android:id="@+id/widgetPosition"
+				style="@style/WidgetText"
+				android:fontFeatureSettings="tnum" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/widgetLengthSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.TextView
+				android:id="@+id/widgetLength"
+				style="@style/WidgetText"
+				android:fontFeatureSettings="tnum" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/widgetNextSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.TextView
+				android:id="@+id/widgetNext"
+				style="@style/WidgetText" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/widgetHeaderSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.TextView
+				android:id="@+id/widgetHeader"
+				style="@style/WidgetText" />
+		</LinearLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetBarSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetBar"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:importantForAccessibility="no"
+				android:scaleType="fitXY"
+				android:src="@drawable/widget_bar" />
+
+			<android.widget.ImageView
+				android:id="@+id/widgetBarFill"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:importantForAccessibility="no"
+				android:scaleType="fitXY"
+				android:src="@drawable/widget_bar_fill" />
+		</FrameLayout>
+
+		<LinearLayout
+			android:id="@+id/widgetSeekSlot"
+			style="@style/WidgetSlot"
+			android:baselineAligned="false"
+			android:orientation="horizontal">
+
+			<FrameLayout
+				android:id="@+id/widgetSeek0"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek1"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek2"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek3"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek4"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek5"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek6"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek7"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek8"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek9"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek10"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek11"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek12"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek13"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek14"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek15"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek16"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek17"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek18"
+				style="@style/WidgetSeekStep" />
+			<FrameLayout
+				android:id="@+id/widgetSeek19"
+				style="@style/WidgetSeekStep" />
+		</LinearLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetListSlot"
+			style="@style/WidgetSlot">
+
+			<ListView
+				android:id="@+id/widgetList"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:divider="@null"
+				android:listSelector="@android:color/transparent"
+				android:scrollbars="none" />
+
+			<!-- The rows of a widget drawn in this app, where there is no launcher to fill the list. -->
+			<LinearLayout
+				android:id="@+id/widgetSampleRows"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:orientation="vertical"
+				android:visibility="gone" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetPreviousSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetPrevious"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetPlaySlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetPlay"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetNextTrackSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetNextTrack"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetShuffleSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetShuffle"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetRepeatSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetRepeat"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetBackSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetBack"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetForwardSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetForward"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetQuieterSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetQuieter"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetLouderSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetLouder"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetFavoriteSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetFavorite"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+
+		<FrameLayout
+			android:id="@+id/widgetSourceSlot"
+			style="@style/WidgetSlot">
+
+			<android.widget.ImageView
+				android:id="@+id/widgetSource"
+				style="@style/WidgetButton" />
+		</FrameLayout>
+	</FrameLayout>
+</merge>

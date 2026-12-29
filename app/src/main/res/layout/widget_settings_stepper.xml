@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:gravity="center_vertical"
+	android:minHeight="@dimen/settingsRowHeight"
+	android:orientation="horizontal">
+
+	<TextView
+		android:id="@+id/stepperName"
+		style="@style/WidgetSettingsName"
+		tools:text="Крупность" />
+
+	<TextView
+		android:id="@+id/stepperLess"
+		style="@style/StepperButton"
+		android:contentDescription="@string/cdLess"
+		android:text="−" />
+
+	<TextView
+		android:id="@+id/stepperValue"
+		style="@style/Text.Medium"
+		android:layout_width="@dimen/stepperValueWidth"
+		android:layout_height="wrap_content"
+		android:fontFeatureSettings="tnum"
+		android:gravity="center"
+		android:textSize="@dimen/textArtist"
+		tools:text="100%" />
+
+	<TextView
+		android:id="@+id/stepperMore"
+		style="@style/StepperButton"
+		android:contentDescription="@string/cdMore"
+		android:text="+" />
+</LinearLayout>

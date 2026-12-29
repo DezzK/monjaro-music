@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_card"
+	android:orientation="vertical"
+	android:paddingStart="24dp"
+	android:paddingTop="16dp"
+	android:paddingEnd="24dp"
+	android:paddingBottom="20dp">
+
+	<TextView
+		style="@style/Text.Medium"
+		android:layout_width="match_parent"
+		android:layout_height="36dp"
+		android:text="@string/widgetTitle"
+		android:textSize="@dimen/textRowTitle" />
+
+	<LinearLayout
+		android:id="@+id/tabs"
+		style="@style/WidgetSettingsSegments"
+		android:layout_marginTop="4dp" />
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_marginTop="12dp"
+		android:layout_marginBottom="8dp"
+		android:layout_weight="1"
+		android:scrollbarStyle="outsideOverlay">
+
+		<FrameLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content">
+
+			<LinearLayout
+				android:id="@+id/lookPage"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical">
+
+				<LinearLayout
+					android:id="@+id/looksUpper"
+					style="@style/WidgetSettingsLooks"
+					android:layout_marginTop="8dp" />
+
+				<LinearLayout
+					android:id="@+id/looksLower"
+					style="@style/WidgetSettingsLooks"
+					android:layout_marginTop="12dp"
+					android:layout_marginBottom="16dp" />
+
+				<View
+					style="@style/WidgetSettingsDivider" />
+
+				<include
+					android:id="@+id/scale"
+					layout="@layout/widget_settings_stepper" />
+
+				<View
+					style="@style/WidgetSettingsDivider" />
+
+				<include
+					android:id="@+id/radius"
+					layout="@layout/widget_settings_stepper" />
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/backgroundPage"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:visibility="gone">
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:minHeight="@dimen/widgetSettingsRow"
+					android:orientation="horizontal">
+
+					<TextView
+						style="@style/WidgetSettingsName"
+						android:text="@string/widgetTabBackground" />
+
+					<LinearLayout
+						android:id="@+id/background"
+						style="@style/WidgetSettingsSegments"
+						android:layout_width="wrap_content" />
+				</LinearLayout>
+
+				<View
+					style="@style/WidgetSettingsDivider" />
+
+				<include
+					android:id="@+id/opacity"
+					layout="@layout/widget_settings_stepper" />
+
+				<View
+					style="@style/WidgetSettingsDivider" />
+
+				<LinearLayout
+					android:id="@+id/themeRow"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:minHeight="@dimen/widgetSettingsRow"
+					android:orientation="horizontal">
+
+					<TextView
+						style="@style/WidgetSettingsName"
+						android:text="@string/widgetTheme" />
+
+					<LinearLayout
+						android:id="@+id/theme"
+						style="@style/WidgetSettingsSegments"
+						android:layout_width="wrap_content" />
+				</LinearLayout>
+
+				<LinearLayout
+					android:id="@+id/inkRow"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:minHeight="@dimen/widgetSettingsRow"
+					android:orientation="horizontal">
+
+					<TextView
+						style="@style/WidgetSettingsName"
+						android:text="@string/widgetInk" />
+
+					<LinearLayout
+						android:id="@+id/ink"
+						style="@style/WidgetSettingsSegments"
+						android:layout_width="wrap_content" />
+				</LinearLayout>
+
+				<View
+					style="@style/WidgetSettingsDivider" />
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:minHeight="112dp"
+					android:orientation="horizontal">
+
+					<TextView
+						style="@style/WidgetSettingsName"
+						android:text="@string/widgetAccent" />
+
+					<LinearLayout
+						android:id="@+id/accents"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:orientation="horizontal" />
+				</LinearLayout>
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/contentPage"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:visibility="gone">
+
+				<TextView
+					style="@style/WidgetSettingsHeading"
+					android:text="@string/widgetShow" />
+
+				<com.github.dezzk.monjaro_music.app.widget.FlowLayout
+					android:id="@+id/parts"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginBottom="12dp"
+					android:spacing="10dp" />
+
+				<View
+					style="@style/WidgetSettingsDivider" />
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:minHeight="@dimen/settingsRowHeight"
+					android:orientation="horizontal">
+
+					<TextView
+						style="@style/WidgetSettingsName"
+						android:text="@string/widgetProgress" />
+
+					<LinearLayout
+						android:id="@+id/progress"
+						style="@style/WidgetSettingsSegments"
+						android:layout_width="wrap_content" />
+				</LinearLayout>
+
+				<View
+					style="@style/WidgetSettingsDivider" />
+
+				<TextView
+					style="@style/WidgetSettingsHeading"
+					android:layout_marginTop="8dp"
+					android:text="@string/widgetExtras" />
+
+				<com.github.dezzk.monjaro_music.app.widget.FlowLayout
+					android:id="@+id/extras"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:spacing="10dp" />
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/behaviorPage"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:visibility="gone">
+
+				<LinearLayout
+					android:id="@+id/sourceRow"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"
+					android:paddingTop="8dp"
+					android:paddingBottom="14dp">
+
+					<TextView
+						style="@style/Text"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginBottom="10dp"
+						android:text="@string/widgetSource"
+						android:textSize="@dimen/textTime" />
+
+					<LinearLayout
+						android:id="@+id/source"
+						style="@style/WidgetSettingsSegments" />
+				</LinearLayout>
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"
+					android:paddingTop="8dp"
+					android:paddingBottom="14dp">
+
+					<TextView
+						style="@style/Text"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginBottom="10dp"
+						android:text="@string/widgetTap"
+						android:textSize="@dimen/textTime" />
+
+					<LinearLayout
+						android:id="@+id/tap"
+						style="@style/WidgetSettingsSegments" />
+				</LinearLayout>
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"
+					android:paddingTop="8dp"
+					android:paddingBottom="14dp">
+
+					<TextView
+						style="@style/Text"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginBottom="10dp"
+						android:text="@string/widgetIdle"
+						android:textSize="@dimen/textTime" />
+
+					<LinearLayout
+						android:id="@+id/idle"
+						style="@style/WidgetSettingsSegments" />
+				</LinearLayout>
+			</LinearLayout>
+		</FrameLayout>
+	</ScrollView>
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="horizontal">
+
+		<TextView
+			android:id="@+id/reset"
+			style="@style/WidgetSettingsButton"
+			android:fontFamily="sans-serif"
+			android:text="@string/widgetReset" />
+
+		<Space
+			android:layout_width="0dp"
+			android:layout_height="0dp"
+			android:layout_weight="1" />
+
+		<TextView
+			android:id="@+id/done"
+			style="@style/WidgetSettingsButton"
+			android:background="@drawable/bg_pill_primary"
+			android:paddingStart="48dp"
+			android:paddingEnd="48dp"
+			android:text="@string/widgetDone"
+			android:textColor="@color/onPrimary" />
+	</LinearLayout>
+</LinearLayout>

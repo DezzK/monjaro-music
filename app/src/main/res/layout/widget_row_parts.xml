@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For the full names see widget_parts. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+	<android.widget.ImageView
+		android:id="@+id/widgetRowGround"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:importantForAccessibility="no"
+		android:scaleType="fitXY"
+		android:src="@drawable/widget_row" />
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingStart="12dp"
+		android:paddingEnd="12dp">
+
+		<android.widget.TextView
+			android:id="@+id/widgetRowName"
+			style="@style/WidgetText"
+			android:layout_width="0dp"
+			android:layout_weight="1" />
+
+		<android.widget.TextView
+			android:id="@+id/widgetRowSide"
+			style="@style/WidgetText"
+			android:layout_marginStart="16dp" />
+	</LinearLayout>
+</merge>

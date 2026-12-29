@@ -102,6 +102,60 @@
             </intent-filter>
         </receiver>
 
+        <!-- The home screen widget: the same one three times, to start from different sizes. -->
+        <receiver
+            android:name=".app.widget.StripWidget"
+            android:exported="true"
+            android:label="@string/widgetStrip">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_strip" />
+        </receiver>
+        <receiver
+            android:name=".app.widget.CardWidget"
+            android:exported="true"
+            android:label="@string/widgetCard">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_card" />
+        </receiver>
+        <receiver
+            android:name=".app.widget.SquareWidget"
+            android:exported="true"
+            android:label="@string/widgetSquare">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_square" />
+        </receiver>
+        <receiver
+            android:name=".app.widget.WidgetCommandReceiver"
+            android:exported="false" />
+        <service
+            android:name=".app.widget.WidgetRowsService"
+            android:exported="true"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <!-- The launcher opens it when the widget is added, and so does the player's settings screen. -->
+        <activity
+            android:name=".app.widget.WidgetSettingsActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
     </application>
 
 </manifest>

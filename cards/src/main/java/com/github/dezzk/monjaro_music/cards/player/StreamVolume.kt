@@ -27,6 +27,12 @@ class StreamVolume(context: Context, private val stream: Int) {
 			}
 		}
 
+	/** One press of a louder or quieter button: about a twentieth of the range. */
+	fun step(louder: Boolean) {
+		val step = ((max - min) / STEPS).coerceAtLeast(1)
+		level = (level + if (louder) step else -step).coerceIn(min, max)
+	}
+
 	/** Tells the level now and then regularly, until [stop]. */
 	fun follow(onLevel: (Int) -> Unit) {
 		stop()
@@ -46,5 +52,6 @@ class StreamVolume(context: Context, private val stream: Int) {
 	private companion object {
 		const val TAG = "StreamVolume"
 		const val POLL_MILLIS = 500L
+		const val STEPS = 20
 	}
 }

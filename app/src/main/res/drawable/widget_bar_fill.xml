@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The played part of the progress bar: the level, up to 10000, is how far it reaches. -->
+<scale xmlns:android="http://schemas.android.com/apk/res/android"
+	android:drawable="@drawable/widget_bar"
+	android:scaleGravity="left"
+	android:scaleWidth="100%" />

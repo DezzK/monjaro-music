@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cover of the album in the widget's preview: a road at night. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="200dp"
+	android:height="200dp"
+	android:viewportWidth="200"
+	android:viewportHeight="200">
+	<path
+		android:fillColor="#1F2B45"
+		android:pathData="M0,0h200v200h-200z" />
+	<path
+		android:fillColor="#F2E6C9"
+		android:pathData="M137,54a15,15 0,1 0,30 0a15,15 0,1 0,-30 0" />
+	<path
+		android:fillColor="#2C3D62"
+		android:pathData="M0,122L38,84 72,110 110,68 152,102 200,80 200,200 0,200z" />
+	<path
+		android:fillColor="#3A5283"
+		android:pathData="M0,142L52,120 100,134 150,114 200,132 200,200 0,200z" />
+	<path
+		android:fillColor="#26365A"
+		android:pathData="M0,150h200v50h-200z" />
+	<path
+		android:fillColor="#141A26"
+		android:pathData="M96,132L104,132 156,200 44,200z" />
+	<path
+		android:pathData="M100,138v6M100,151v6M100,164v6M100,177v6M100,190v6"
+		android:strokeColor="#E8C547"
+		android:strokeWidth="2.5" />
+</vector>

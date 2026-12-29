@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+	android:configure="com.github.dezzk.monjaro_music.app.widget.WidgetSettingsActivity"
+	android:initialLayout="@layout/widget_hidden"
+	android:minWidth="620dp"
+	android:minHeight="200dp"
+	android:minResizeWidth="100dp"
+	android:minResizeHeight="70dp"
+	android:previewImage="@drawable/widget_preview_card"
+	android:resizeMode="horizontal|vertical"
+	android:updatePeriodMillis="1800000"
+	android:widgetCategory="home_screen"
+	android:widgetFeatures="reconfigurable" />

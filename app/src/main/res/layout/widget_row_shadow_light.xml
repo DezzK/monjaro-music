@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row of the widget's list with a light shadow under black texts, see widget_row_parts. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/widgetRow"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:theme="@style/WidgetShadow.Light">
+
+	<include layout="@layout/widget_row_parts" />
+</FrameLayout>

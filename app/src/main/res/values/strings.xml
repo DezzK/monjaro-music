@@ -8,4 +8,124 @@
 	<!-- Notification -->
 	<string name="notificationChannelName">Playback</string>
 	<string name="notificationChannelDescription">Shows what is playing</string>
+
+	<!-- Widget -->
+	<string name="widgetStrip">Strip</string>
+	<string name="widgetCard">Card</string>
+	<string name="widgetSquare">Square</string>
+	<string name="widgetNothingPlayingHint">Choose music in the player</string>
+	<string name="widgetNext">Next:\u0020</string>
+	<string name="widgetChapters">Chapters</string>
+	<string name="widgetFavorites">Favorite stations</string>
+	<string name="cdWidgetSkipBack">Back %1$d seconds</string>
+	<string name="cdWidgetSkipForward">Forward %1$d seconds</string>
+	<string name="cdWidgetQuieter">Quieter</string>
+	<string name="cdWidgetLouder">Louder</string>
+	<string name="cdWidgetToRadio">To the radio</string>
+	<string name="cdWidgetToMusic">To the music</string>
+
+	<!-- What the widget's preview plays. The music and the stations are made up. -->
+	<string name="widgetSampleTitle" translatable="false">Open Highway</string>
+	<string name="widgetSampleArtist" translatable="false">Northern Lights</string>
+	<string-array name="widgetSampleQueue" translatable="false">
+		<item>City Limits</item>
+		<item>Night Drive</item>
+		<item>Coastline</item>
+		<item>Slow Rain</item>
+		<item>Mile Marker</item>
+		<item>Homeward</item>
+	</string-array>
+	<string name="widgetSampleBook">The Road Home</string>
+	<string name="widgetSampleAuthor">A. North</string>
+	<string-array name="widgetSampleChapters">
+		<item>The Ford</item>
+		<item>The Old Bridge</item>
+		<item>The Letter</item>
+		<item>Snow</item>
+		<item>Home</item>
+		<item>Epilogue</item>
+	</string-array>
+	<string name="widgetSampleOnAir">North Wind — The Road</string>
+	<string-array name="widgetSampleStations">
+		<item>Retro</item>
+		<item>Road</item>
+		<item>Jazz</item>
+		<item>News</item>
+		<item>Classics</item>
+		<item>Rock</item>
+	</string-array>
+
+	<!-- Settings of a widget -->
+	<string name="widgetTitle">Widget</string>
+	<string name="widgetTabLook">Look</string>
+	<string name="widgetTabBackground">Background</string>
+	<string name="widgetTabContent">Content</string>
+	<string name="widgetTabBehavior">Behavior</string>
+	<string name="widgetLookAuto">Auto</string>
+	<string name="widgetLookPicked">Auto: %1$s</string>
+	<string name="widgetLookAndSize" translatable="false">%1$s · %2$s</string>
+	<string name="widgetSize" translatable="false">%1$d×%2$d</string>
+	<string name="widgetPercent" translatable="false">%1$d%%</string>
+	<string name="widgetTall">Tall</string>
+	<string name="widgetList">With a list</string>
+	<string name="widgetScale">Text and button size</string>
+	<string name="widgetRadius">Corner rounding</string>
+	<string name="widgetFromCover">From the cover</string>
+	<string name="widgetBackgroundCard">Card</string>
+	<string name="widgetBackgroundNone">None</string>
+	<string name="widgetOpacity">Background opacity</string>
+	<string name="widgetTheme">Theme</string>
+	<string name="widgetThemeCar">As in the car</string>
+	<string name="widgetThemeLight">Light</string>
+	<string name="widgetThemeDark">Dark</string>
+	<string name="widgetInk">Text</string>
+	<string name="widgetInkWhite">White</string>
+	<string name="widgetInkBlack">Black</string>
+	<string name="widgetAccent">Color</string>
+	<string name="widgetAccentBlue">Blue</string>
+	<string name="widgetAccentTeal">Teal</string>
+	<string name="widgetAccentAmber">Amber</string>
+	<string name="widgetAccentPink">Pink</string>
+	<string name="widgetAccentPlain">No color</string>
+	<string name="widgetShow">Show</string>
+	<string name="widgetCover">Cover</string>
+	<string name="widgetArtist">Artist</string>
+	<string name="widgetNextTrack">Next track</string>
+	<string name="widgetProgress">Progress</string>
+	<string name="widgetProgressNone">None</string>
+	<string name="widgetProgressLine">Line</string>
+	<string name="widgetProgressTime">With times</string>
+	<string name="widgetExtras">More buttons</string>
+	<string name="widgetExtraModes">Shuffle and repeat</string>
+	<string name="widgetExtraSkip">Skip ±%1$d s</string>
+	<string name="widgetExtraVolume">Volume</string>
+	<string name="widgetExtraFavorite">Favorite station</string>
+	<string name="widgetExtraSource">Music / radio</string>
+	<string name="widgetSource">What to show</string>
+	<string name="widgetSourceAny">What plays</string>
+	<string name="widgetSourceMusic">Only music</string>
+	<string name="widgetSourceRadio">Only radio</string>
+	<string name="widgetTap">A tap on the cover and the title opens</string>
+	<string name="widgetTapPlayer">The player</string>
+	<string name="widgetTapLibrary">The library</string>
+	<string name="widgetTapNothing">Nothing</string>
+	<string name="widgetIdle">While nothing plays</string>
+	<string name="widgetIdleLast">The last track</string>
+	<string name="widgetIdleHide">Hide the widget</string>
+	<string name="widgetReset">Reset</string>
+	<string name="widgetDone">Done</string>
+	<string name="widgetSampleMusic">Music</string>
+	<string name="widgetSampleAudiobook">Book</string>
+	<string name="widgetSamplePaused">Paused</string>
+	<string name="widgetDay">Day</string>
+	<string name="widgetNight">Night</string>
+	<string name="cdWidgetResize">Drag to change the size</string>
+
+	<!-- The list of the placed widgets -->
+	<string name="widgetsTitle">Widgets</string>
+	<string name="widgetsHint">Add a new widget in the launcher or the screen saver: look for Monjaro Music in its list of widgets.</string>
+	<string name="widgetOnCard">card background</string>
+	<string name="widgetOnCover">cover background</string>
+	<string name="widgetOnNothingWhite">no background, white text</string>
+	<string name="widgetOnNothingBlack">no background, black text</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- The shadow under a widget's texts. A launcher that shows the widget cannot be told to change it,
+	     so each shadow has a layout of its own that differs only in this. -->
+	<attr name="widgetShadowColor" format="color" />
+</resources>

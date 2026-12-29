@@ -7,4 +7,88 @@
 		<item name="android:statusBarColor">@color/windowBackground</item>
 		<item name="android:navigationBarColor">@color/windowBackground</item>
 	</style>
+
+	<!-- The home screen widget -->
+	<style name="WidgetShadow" parent="">
+		<item name="widgetShadowColor">@android:color/transparent</item>
+	</style>
+	<style name="WidgetShadow.Dark">
+		<item name="widgetShadowColor">#E6000000</item>
+	</style>
+	<style name="WidgetShadow.Light">
+		<item name="widgetShadowColor">#E6FFFFFF</item>
+	</style>
+
+	<!-- A part of the widget stands in a slot as large as the widget, and the slot's padding puts it in place. -->
+	<style name="WidgetSlot">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">match_parent</item>
+		<item name="android:clipToPadding">false</item>
+	</style>
+	<style name="WidgetText">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:ellipsize">end</item>
+		<item name="android:fontFamily">sans-serif</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:includeFontPadding">false</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:shadowColor">?attr/widgetShadowColor</item>
+		<item name="android:shadowDy">1</item>
+		<item name="android:shadowRadius">5</item>
+	</style>
+	<style name="WidgetButton">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">match_parent</item>
+		<item name="android:foreground">@drawable/widget_button_ripple</item>
+		<item name="android:scaleType">fitCenter</item>
+	</style>
+	<!-- One step of the progress bar for a tap to land on -->
+	<style name="WidgetSeekStep">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">match_parent</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:importantForAccessibility">no</item>
+	</style>
+
+	<!-- The widget's settings -->
+	<style name="WidgetSettingsName" parent="Text">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:layout_marginEnd">16dp</item>
+		<item name="android:textSize">@dimen/textArtist</item>
+	</style>
+	<style name="WidgetSettingsHeading" parent="Text.Section">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">40dp</item>
+		<item name="android:gravity">center_vertical</item>
+	</style>
+	<style name="WidgetSettingsSegments">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/bg_segment_group</item>
+		<item name="android:baselineAligned">false</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:padding">4dp</item>
+	</style>
+	<!-- The looks stand 12 dp apart and reach both edges: each has a margin of 6. -->
+	<style name="WidgetSettingsLooks">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginStart">-6dp</item>
+		<item name="android:layout_marginEnd">-6dp</item>
+		<item name="android:baselineAligned">false</item>
+		<item name="android:orientation">horizontal</item>
+	</style>
+	<style name="WidgetSettingsDivider">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">1dp</item>
+		<item name="android:background">@color/divider</item>
+	</style>
+	<style name="WidgetSettingsButton" parent="Pill">
+		<item name="android:layout_height">68dp</item>
+		<item name="android:paddingStart">30dp</item>
+		<item name="android:paddingEnd">30dp</item>
+	</style>
 </resources>

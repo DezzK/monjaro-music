@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- The home screen widget by night, see values/colors.xml. -->
+	<color name="widgetTextSecondary">#9AA0AA</color>
+	<color name="widgetTextSecondaryStrong">#CED3DB</color>
+	<color name="widgetIcon">#C3C8D1</color>
+	<color name="widgetTile">#1C2A3B</color>
+	<color name="widgetTeal">#3CCFC4</color>
+	<color name="widgetAmber">#FFB74D</color>
+	<color name="widgetPink">#FF8FB1</color>
+</resources>

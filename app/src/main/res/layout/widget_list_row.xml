@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="143dp"
+		android:background="?android:attr/selectableItemBackground"
+		android:duplicateParentState="true"
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
+
+		<FrameLayout
+			android:layout_width="280dp"
+			android:layout_height="116dp">
+
+			<ImageView
+				android:id="@+id/widgetScene"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:background="@drawable/bg_widget_thumbnail"
+				android:importantForAccessibility="no"
+				android:scaleType="centerCrop"
+				tools:src="@drawable/widget_scene_day" />
+
+			<com.github.dezzk.monjaro_music.app.widget.WidgetPicture
+				android:id="@+id/widgetThumbnail"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:importantForAccessibility="noHideDescendants"
+				android:paddingStart="14dp"
+				android:paddingTop="8dp"
+				android:paddingEnd="14dp"
+				android:paddingBottom="8dp" />
+		</FrameLayout>
+
+		<LinearLayout
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="24dp"
+			android:layout_weight="1"
+			android:orientation="vertical">
+
+			<TextView
+				android:id="@+id/widgetName"
+				style="@style/Text.RowTitle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				tools:text="Карточка" />
+
+			<TextView
+				android:id="@+id/widgetAbout"
+				style="@style/Text.Body.Secondary"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				tools:text="620×200 · фон «Карточка»" />
+		</LinearLayout>
+
+		<ImageView
+			android:layout_width="28dp"
+			android:layout_height="28dp"
+			android:importantForAccessibility="no"
+			android:src="@drawable/ic_chevron_right"
+			android:tint="@color/textSecondary" />
+	</LinearLayout>
+
+	<View style="@style/WidgetSettingsDivider" />
+</LinearLayout>

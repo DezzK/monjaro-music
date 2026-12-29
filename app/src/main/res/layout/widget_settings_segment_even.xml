@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A segment as wide as the others beside it. In the narrow split window a long word is written smaller. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+	style="@style/Segment"
+	android:layout_width="0dp"
+	android:layout_marginStart="2dp"
+	android:layout_marginEnd="2dp"
+	android:layout_weight="1"
+	android:autoSizeMaxTextSize="22sp"
+	android:autoSizeMinTextSize="14sp"
+	android:autoSizeTextType="uniform"
+	android:maxLines="1"
+	android:paddingStart="0dp"
+	android:paddingEnd="0dp" />

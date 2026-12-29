@@ -9,6 +9,7 @@ android {
         applicationId rootProject.ext.appId
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 30
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 
         versionCode rootProject.ext.appVersionCode
         versionName rootProject.ext.appVersionName
@@ -63,4 +64,6 @@ dependencies {
     implementation 'androidx.media:media:1.7.0'
 
     testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
 }

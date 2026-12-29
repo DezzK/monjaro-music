@@ -8,7 +8,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
-import android.view.Display
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,12 +15,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.github.dezzk.monjaro_music.R
 import com.github.dezzk.monjaro_music.api.MultimediaApp
 import com.github.dezzk.monjaro_music.app.MusicApp
 import com.github.dezzk.monjaro_music.app.player.PlaybackService
+import com.github.dezzk.monjaro_music.app.widget.WidgetListPage
 import com.github.dezzk.monjaro_music.cards.MusicScreen
 import com.github.dezzk.monjaro_music.cards.WindowLayout
 import com.github.dezzk.monjaro_music.databinding.MainFragmentBinding
@@ -36,6 +35,9 @@ class MainFragment : Fragment() {
 	private val binding get() = _binding!!
 
 	private var screen: MusicScreen? = null
+	private var widgetList: WidgetListPage? = null
+	// Asked for before there was a screen to open it on.
+	private var listWanted = false
 
 	private lateinit var permissionRequest: ActivityResultLauncher<Array<String>>
 	private lateinit var manageStorageRequest: ActivityResultLauncher<Intent>
@@ -56,7 +58,7 @@ class MainFragment : Fragment() {
 
 	override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
 		_binding = MainFragmentBinding.inflate(inflater, container, false)
-		fitSystemPanels()
+		fitSystemPanels(binding.music.windowContent, requireActivity())
 		binding.permission.grantPermission.setOnClickListener { requestStoragePermission() }
 		initialize(savedInstanceState)
 		return binding.root
@@ -76,6 +78,8 @@ class MainFragment : Fragment() {
 	override fun onResume() {
 		super.onResume()
 		screen?.startVolumePolling()
+		// A widget may have been set up, added or removed meanwhile.
+		widgetList?.refresh()
 	}
 
 	override fun onPause() {
@@ -86,21 +90,15 @@ class MainFragment : Fragment() {
 	override fun onDestroyView() {
 		screen?.release()
 		screen = null
+		widgetList = null
 		_binding = null
 		super.onDestroyView()
 	}
 
-	private fun fitSystemPanels() {
-		@Suppress("DEPRECATION")
-		val displayId = requireActivity().windowManager.defaultDisplay.displayId
-		val content = binding.music.windowContent
-		if (displayId == Display.DEFAULT_DISPLAY) {
-			// The status bar is above the window there and has enough room under its icons.
-			content.updatePadding(top = 0)
-		} else {
-			// On the passenger screen the system panel sits on the right and covers the window's edge.
-			content.updatePadding(right = content.paddingRight + resources.getDimensionPixelSize(R.dimen.passengerPanelOverlap))
-		}
+	/** Shows the library, or the stations while the radio is on. */
+	fun openList() {
+		screen?.openList()
+		listWanted = screen == null
 	}
 
 	private fun hasStoragePermission(): Boolean =
@@ -133,9 +131,11 @@ class MainFragment : Fragment() {
 		app.player.restore()
 
 		val radio = if (MultimediaApp.hasRadio(app)) app.radio else null
-		val screen = MusicScreen(view.music, WindowLayout.of(resources.configuration), app.player, radio, app.saved)
+		widgetList = if (app.widgets.available) WidgetListPage(requireActivity(), app.widgets) else null
+		val screen = MusicScreen(view.music, WindowLayout.of(resources.configuration), app.player, radio, app.saved, settingsPage = widgetList)
 		this.screen = screen
 		screen.initialize(saved)
+		if (listWanted) openList()
 		if (isResumed) screen.startVolumePolling()
 	}
 

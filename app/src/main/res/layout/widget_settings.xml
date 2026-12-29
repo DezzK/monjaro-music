@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@color/windowBackground"
+	android:baselineAligned="false"
+	android:orientation="horizontal"
+	android:padding="@dimen/windowPadding"
+	tools:context=".app.widget.WidgetSettingsActivity">
+
+	<FrameLayout
+		android:id="@+id/previewCard"
+		android:layout_width="0dp"
+		android:layout_height="match_parent"
+		android:layout_marginEnd="@dimen/cardGap"
+		android:layout_weight="1"
+		android:background="@drawable/bg_widget_scene">
+
+		<ImageView
+			android:id="@+id/scene"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:importantForAccessibility="no"
+			android:scaleType="centerCrop"
+			tools:src="@drawable/widget_scene_day" />
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_gravity="bottom"
+			android:layout_margin="20dp"
+			android:gravity="center_vertical"
+			android:orientation="horizontal">
+
+			<LinearLayout
+				android:id="@+id/samples"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:background="@drawable/bg_widget_preview_group"
+				android:orientation="horizontal"
+				android:padding="4dp" />
+
+			<LinearLayout
+				android:id="@+id/times"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="16dp"
+				android:background="@drawable/bg_widget_preview_group"
+				android:orientation="horizontal"
+				android:padding="4dp" />
+
+			<Space
+				android:layout_width="0dp"
+				android:layout_height="0dp"
+				android:layout_weight="1" />
+
+			<TextView
+				android:id="@+id/sizeLabel"
+				style="@style/Text.Caption"
+				android:layout_width="wrap_content"
+				android:layout_height="42dp"
+				android:background="@drawable/bg_widget_size_label"
+				android:fontFeatureSettings="tnum"
+				android:gravity="center"
+				android:maxLines="1"
+				android:paddingStart="14dp"
+				android:paddingEnd="14dp"
+				android:textColor="@color/widgetInkWhite"
+				tools:text="Авто: карточка · 620×200" />
+		</LinearLayout>
+
+		<!-- Over the bar below: the handle of a tall widget reaches into it. -->
+		<com.github.dezzk.monjaro_music.app.widget.WidgetPreview
+			android:id="@+id/preview"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:layout_marginBottom="96dp"
+			android:clipChildren="false" />
+	</FrameLayout>
+
+	<include
+		android:id="@+id/panel"
+		layout="@layout/widget_settings_panel"
+		android:layout_width="750dp"
+		android:layout_height="match_parent" />
+</LinearLayout>

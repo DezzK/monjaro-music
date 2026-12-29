@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cover of the audiobook in the widget's preview: a path to a house. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="200dp"
+	android:height="200dp"
+	android:viewportWidth="200"
+	android:viewportHeight="200">
+	<path
+		android:fillColor="#E7DFCF"
+		android:pathData="M0,0h200v200h-200z" />
+	<path
+		android:fillColor="#D98B4A"
+		android:pathData="M131,92a17,17 0,1 0,34 0a17,17 0,1 0,-34 0" />
+	<path
+		android:fillColor="#D8CBB0"
+		android:pathData="M0,128L46,104 96,120 150,100 200,118 200,200 0,200z" />
+	<path
+		android:fillColor="#C9B99B"
+		android:pathData="M0,150L46,128 96,142 150,124 200,140 200,200 0,200z" />
+	<path
+		android:pathData="M58,200C70,178 112,176 122,156"
+		android:strokeColor="#F3EDE2"
+		android:strokeLineCap="round"
+		android:strokeWidth="9" />
+	<path
+		android:fillColor="#8C4A32"
+		android:pathData="M116,140h18v14h-18z" />
+	<path
+		android:fillColor="#5E2F20"
+		android:pathData="M113,141L125,131 137,141z" />
+</vector>

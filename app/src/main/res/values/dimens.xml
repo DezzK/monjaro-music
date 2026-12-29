@@ -2,4 +2,8 @@
 <resources>
 	<!-- On the passenger screen the system panel sits on the right and covers this much of the window. -->
 	<dimen name="passengerPanelOverlap">32dp</dimen>
+
+	<!-- The widget's settings -->
+	<dimen name="widgetSettingsRow">92dp</dimen>
+	<dimen name="widgetSwatch">48dp</dimen>
 </resources>

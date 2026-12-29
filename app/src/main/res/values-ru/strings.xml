@@ -8,4 +8,110 @@
 	<!-- Notification -->
 	<string name="notificationChannelName">Воспроизведение</string>
 	<string name="notificationChannelDescription">Показывает, что сейчас играет</string>
+
+	<!-- Widget -->
+	<string name="widgetStrip">Полоса</string>
+	<string name="widgetCard">Карточка</string>
+	<string name="widgetSquare">Квадрат</string>
+	<string name="widgetNothingPlayingHint">Выберите музыку в плеере</string>
+	<string name="widgetNext">Далее:\u0020</string>
+	<string name="widgetChapters">Главы</string>
+	<string name="widgetFavorites">Избранные станции</string>
+	<string name="cdWidgetSkipBack">Назад на %1$d с</string>
+	<string name="cdWidgetSkipForward">Вперёд на %1$d с</string>
+	<string name="cdWidgetQuieter">Тише</string>
+	<string name="cdWidgetLouder">Громче</string>
+	<string name="cdWidgetToRadio">К радио</string>
+	<string name="cdWidgetToMusic">К музыке</string>
+
+	<string name="widgetSampleBook">Дорога домой</string>
+	<string name="widgetSampleAuthor">А. Северов</string>
+	<string-array name="widgetSampleChapters">
+		<item>Переправа</item>
+		<item>Старый мост</item>
+		<item>Письмо</item>
+		<item>Снег</item>
+		<item>Дом</item>
+		<item>Эпилог</item>
+	</string-array>
+	<string name="widgetSampleOnAir">Северный ветер — Дорога</string>
+	<string-array name="widgetSampleStations">
+		<item>Ретро</item>
+		<item>Дорожное</item>
+		<item>Джаз</item>
+		<item>Новости</item>
+		<item>Классика</item>
+		<item>Рок</item>
+	</string-array>
+
+	<!-- Settings of a widget -->
+	<string name="widgetTitle">Виджет</string>
+	<string name="widgetTabLook">Вид</string>
+	<string name="widgetTabBackground">Фон</string>
+	<string name="widgetTabContent">Содержимое</string>
+	<string name="widgetTabBehavior">Поведение</string>
+	<string name="widgetLookAuto">Авто</string>
+	<string name="widgetLookPicked">Авто: %1$s</string>
+	<string name="widgetTall">Высокий</string>
+	<string name="widgetList">Со списком</string>
+	<string name="widgetScale">Крупность</string>
+	<string name="widgetRadius">Скругление углов</string>
+	<string name="widgetFromCover">Из обложки</string>
+	<string name="widgetBackgroundCard">Карточка</string>
+	<string name="widgetBackgroundNone">Без фона</string>
+	<string name="widgetOpacity">Плотность фона</string>
+	<string name="widgetTheme">Тема</string>
+	<string name="widgetThemeCar">Как в машине</string>
+	<string name="widgetThemeLight">Светлая</string>
+	<string name="widgetThemeDark">Тёмная</string>
+	<string name="widgetInk">Надписи</string>
+	<string name="widgetInkWhite">Белые</string>
+	<string name="widgetInkBlack">Чёрные</string>
+	<string name="widgetAccent">Цвет</string>
+	<string name="widgetAccentBlue">Синий</string>
+	<string name="widgetAccentTeal">Бирюзовый</string>
+	<string name="widgetAccentAmber">Янтарный</string>
+	<string name="widgetAccentPink">Розовый</string>
+	<string name="widgetAccentPlain">Без цвета</string>
+	<string name="widgetShow">Показывать</string>
+	<string name="widgetCover">Обложка</string>
+	<string name="widgetArtist">Исполнитель</string>
+	<string name="widgetNextTrack">Следующий трек</string>
+	<string name="widgetProgress">Прогресс</string>
+	<string name="widgetProgressNone">Нет</string>
+	<string name="widgetProgressLine">Линия</string>
+	<string name="widgetProgressTime">С временем</string>
+	<string name="widgetExtras">Дополнительные кнопки</string>
+	<string name="widgetExtraModes">Перемешать и повтор</string>
+	<string name="widgetExtraSkip">Перемотка ±%1$d с</string>
+	<string name="widgetExtraVolume">Громкость</string>
+	<string name="widgetExtraFavorite">Избранная станция</string>
+	<string name="widgetExtraSource">Музыка / радио</string>
+	<string name="widgetSource">Что показывать</string>
+	<string name="widgetSourceAny">Что играет</string>
+	<string name="widgetSourceMusic">Только музыку</string>
+	<string name="widgetSourceRadio">Только радио</string>
+	<string name="widgetTap">Нажатие на обложку и название</string>
+	<string name="widgetTapPlayer">Открыть плеер</string>
+	<string name="widgetTapLibrary">Библиотеку</string>
+	<string name="widgetTapNothing">Ничего</string>
+	<string name="widgetIdle">Когда ничего не играет</string>
+	<string name="widgetIdleLast">Последний трек</string>
+	<string name="widgetIdleHide">Спрятать виджет</string>
+	<string name="widgetReset">Сбросить</string>
+	<string name="widgetDone">Готово</string>
+	<string name="widgetSampleMusic">Музыка</string>
+	<string name="widgetSampleAudiobook">Книга</string>
+	<string name="widgetSamplePaused">Пауза</string>
+	<string name="widgetDay">День</string>
+	<string name="widgetNight">Ночь</string>
+	<string name="cdWidgetResize">Потяните, чтобы изменить размер</string>
+
+	<!-- The list of the placed widgets -->
+	<string name="widgetsTitle">Виджеты</string>
+	<string name="widgetsHint">Новый виджет добавляется в лаунчере или заставке: найдите в их списке виджетов Monjaro Music.</string>
+	<string name="widgetOnCard">фон «Карточка»</string>
+	<string name="widgetOnCover">фон из обложки</string>
+	<string name="widgetOnNothingWhite">без фона, белые надписи</string>
+	<string name="widgetOnNothingBlack">без фона, чёрные надписи</string>
 </resources>
